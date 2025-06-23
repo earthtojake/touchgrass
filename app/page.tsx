@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from "react";
 
 export default function Home() {
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const isFullScreenRef = useRef(false);
   const [isMobile, setIsMobile] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -79,9 +79,12 @@ export default function Home() {
   };
 
   // Enter fullscreen
-  const enterFullscreen = async () => {
+  const startFocus = async () => {
     const videoElement = videoRef.current;
-    if (!videoElement) return;
+    const audioElement = audioRef.current;
+    if (!videoElement || !audioElement) return;
+
+    console.log("starting focus");
 
     try {
       /* ➊ start playback (user-gesture requirement) */
@@ -101,56 +104,42 @@ export default function Home() {
       } else {
         throw new Error("Fullscreen not supported on this device.");
       }
+
+      isFullScreenRef.current = true;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown fullscreen error";
-      setError(errorMessage);
+      setError(`Error playing video: ${errorMessage}`);
+      console.error(error);
+      return; // exit early, don't play audio
+    }
+
+    try {
+      await audioElement.play();
+    } catch (error) {
+      setError(`Error playing audio: ${error}`);
       console.error(error);
     }
   };
 
   // Update fullscreen state
-  const updateFullscreenState = () => {
-    const wasFullscreen = isFullscreen;
-    const newFullscreenState = !!getFullscreenElement();
-    setIsFullscreen(newFullscreenState);
-
+  const endFocus = () => {
     // Handle video playback based on fullscreen state change
     if (videoRef.current) {
-      if (newFullscreenState && !wasFullscreen) {
-        // Entering fullscreen - start playing video
-        videoRef.current.play().catch((error) => {
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : "Unknown video playback error";
-          setError(errorMessage);
-          console.error(error);
-        });
-      } else if (!newFullscreenState && wasFullscreen) {
-        // Exiting fullscreen - pause video
+      try {
         videoRef.current.pause();
+      } catch (error) {
+        setError(`Error pausing video: ${error}`);
+        console.error(error);
       }
     }
 
-    // Handle audio based on fullscreen state change
     if (audioRef.current) {
-      if (newFullscreenState && !wasFullscreen) {
-        // Entering fullscreen - start playing audio
-        audioRef.current.volume = 0.5; // Set volume to 50%
-        audioRef.current.loop = true; // Loop the song
-        audioRef.current.play().catch((error) => {
-          const errorMessage =
-            error instanceof Error
-              ? error.message
-              : "Unknown audio playback error";
-          setError(errorMessage);
-          console.error(error);
-        });
-      } else if (!newFullscreenState && wasFullscreen) {
-        // Exiting fullscreen - stop audio
+      try {
         audioRef.current.pause();
-        audioRef.current.currentTime = 0; // Reset to beginning
+      } catch (error) {
+        setError(`Error pausing audio: ${error}`);
+        console.error(error);
       }
     }
   };
@@ -158,16 +147,20 @@ export default function Home() {
   // Listen for fullscreen changes
   useEffect(() => {
     const handleFullscreenChange = () => {
-      updateFullscreenState();
+      const wasFullscreen = isFullScreenRef.current;
+
+      isFullScreenRef.current = !!getFullscreenElement();
+
+      if (wasFullscreen && !isFullScreenRef.current) {
+        console.log("ending focus");
+        endFocus();
+      }
     };
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
     document.addEventListener("mozfullscreenchange", handleFullscreenChange);
     document.addEventListener("MSFullscreenChange", handleFullscreenChange);
-
-    // Initial check
-    updateFullscreenState();
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
@@ -184,7 +177,7 @@ export default function Home() {
         handleFullscreenChange
       );
     };
-  }, [isFullscreen]);
+  }, []);
 
   return (
     <div className="relative w-full h-screen min-h-screen bg-black">
@@ -201,24 +194,14 @@ export default function Home() {
       />
 
       {/* Hidden audio element for background music */}
-      <audio ref={audioRef} src="/media/song1.mp3" preload="auto" />
+      <audio ref={audioRef} src="/media/song1.mp3" loop preload="auto" />
 
-      {/* Fullscreen toggle button - only show on desktop */}
-      {typeof window !== "undefined" && (
-        <button
-          onClick={enterFullscreen}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
-        >
-          Touch Grass
-        </button>
-      )}
-
-      {/* Fullscreen status indicator */}
-      {typeof window !== "undefined" && (
-        <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm z-10">
-          {isFullscreen ? "Fullscreen" : "Windowed"}
-        </div>
-      )}
+      <button
+        onClick={startFocus}
+        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
+      >
+        Touch Grass
+      </button>
 
       {/* Error popup */}
       {error && (
