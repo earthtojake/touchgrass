@@ -84,6 +84,9 @@ export default function Home() {
     if (!videoElement) return;
 
     try {
+      /* ➊ start playback (user-gesture requirement) */
+      await videoElement.play();
+
       // Request fullscreen on the video element itself
       if (videoElement.requestFullscreen) {
         await videoElement.requestFullscreen();
@@ -93,41 +96,16 @@ export default function Home() {
         await (videoElement as any).mozRequestFullScreen();
       } else if ((videoElement as any).msRequestFullscreen) {
         await (videoElement as any).msRequestFullscreen();
+      } else if ((videoElement as any).webkitEnterFullscreen) {
+        await (videoElement as any).webkitEnterFullscreen();
+      } else {
+        throw new Error("Fullscreen not supported on this device.");
       }
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown fullscreen error";
-      setError(`Failed to enter fullscreen: ${errorMessage}`);
+      setError(errorMessage);
       console.error(error);
-    }
-  };
-
-  // Exit fullscreen
-  const exitFullscreen = async () => {
-    try {
-      if (document.exitFullscreen) {
-        await document.exitFullscreen();
-      } else if ((document as any).webkitExitFullscreen) {
-        await (document as any).webkitExitFullscreen();
-      } else if ((document as any).mozCancelFullScreen) {
-        await (document as any).mozCancelFullScreen();
-      } else if ((document as any).msExitFullscreen) {
-        await (document as any).msExitFullscreen();
-      }
-    } catch (error) {
-      const errorMessage =
-        error instanceof Error ? error.message : "Unknown fullscreen error";
-      setError(`Failed to exit fullscreen: ${errorMessage}`);
-      console.error(error);
-    }
-  };
-
-  // Toggle fullscreen
-  const toggleFullscreen = () => {
-    if (isFullscreen) {
-      exitFullscreen();
-    } else {
-      enterFullscreen();
     }
   };
 
@@ -146,8 +124,8 @@ export default function Home() {
             error instanceof Error
               ? error.message
               : "Unknown video playback error";
-          setError(`Failed to play video: ${errorMessage}`);
-          console.error("Error playing video:", error);
+          setError(errorMessage);
+          console.error(error);
         });
       } else if (!newFullscreenState && wasFullscreen) {
         // Exiting fullscreen - pause video
@@ -166,8 +144,8 @@ export default function Home() {
             error instanceof Error
               ? error.message
               : "Unknown audio playback error";
-          setError(`Failed to play audio: ${errorMessage}`);
-          console.error("Error playing audio:", error);
+          setError(errorMessage);
+          console.error(error);
         });
       } else if (!newFullscreenState && wasFullscreen) {
         // Exiting fullscreen - stop audio
@@ -216,14 +194,10 @@ export default function Home() {
         poster="/media/preview1.png" /* preview image before video plays */
         loop /* …and repeat forever            */
         muted
-        playsInline /* keeps iOS Safari inline         */
         preload="metadata" /* load just metadata for mobile performance */
         className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden transition-all duration-300 [&.mobile-fullscreen]:z-20 [&.mobile-fullscreen]:bg-black" /* Full screen coverage */
         controls={false}
-        webkit-playsinline="true"
-        x5-playsinline="true"
-        x5-video-player-type="h5"
-        x5-video-player-fullscreen="true"
+        playsInline={false}
       />
 
       {/* Hidden audio element for background music */}
@@ -232,7 +206,7 @@ export default function Home() {
       {/* Fullscreen toggle button - only show on desktop */}
       {typeof window !== "undefined" && (
         <button
-          onClick={toggleFullscreen}
+          onClick={enterFullscreen}
           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
         >
           Touch Grass
