@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from "react";
 export default function Home() {
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -82,19 +83,6 @@ export default function Home() {
     const videoElement = videoRef.current;
     if (!videoElement) return;
 
-    // iOS Safari doesn't support programmatic fullscreen
-    if (isMobile) {
-      // For mobile, just play the video and show it as large as possible
-      try {
-        await videoElement.play();
-        // Add a class to make it appear more fullscreen-like
-        videoElement.classList.add("mobile-fullscreen");
-      } catch (error) {
-        console.error("Error playing video on mobile:", error);
-      }
-      return;
-    }
-
     try {
       // Request fullscreen on the video element itself
       if (videoElement.requestFullscreen) {
@@ -107,22 +95,15 @@ export default function Home() {
         await (videoElement as any).msRequestFullscreen();
       }
     } catch (error) {
-      console.error("Error entering fullscreen:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown fullscreen error";
+      setError(`Failed to enter fullscreen: ${errorMessage}`);
+      console.error(error);
     }
   };
 
   // Exit fullscreen
   const exitFullscreen = async () => {
-    // iOS Safari doesn't support programmatic fullscreen
-    if (isMobile) {
-      const videoElement = videoRef.current;
-      if (videoElement) {
-        videoElement.pause();
-        videoElement.classList.remove("mobile-fullscreen");
-      }
-      return;
-    }
-
     try {
       if (document.exitFullscreen) {
         await document.exitFullscreen();
@@ -134,7 +115,10 @@ export default function Home() {
         await (document as any).msExitFullscreen();
       }
     } catch (error) {
-      console.error("Error exiting fullscreen:", error);
+      const errorMessage =
+        error instanceof Error ? error.message : "Unknown fullscreen error";
+      setError(`Failed to exit fullscreen: ${errorMessage}`);
+      console.error(error);
     }
   };
 
@@ -158,6 +142,11 @@ export default function Home() {
       if (newFullscreenState && !wasFullscreen) {
         // Entering fullscreen - start playing video
         videoRef.current.play().catch((error) => {
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : "Unknown video playback error";
+          setError(`Failed to play video: ${errorMessage}`);
           console.error("Error playing video:", error);
         });
       } else if (!newFullscreenState && wasFullscreen) {
@@ -173,6 +162,11 @@ export default function Home() {
         audioRef.current.volume = 0.5; // Set volume to 50%
         audioRef.current.loop = true; // Loop the song
         audioRef.current.play().catch((error) => {
+          const errorMessage =
+            error instanceof Error
+              ? error.message
+              : "Unknown audio playback error";
+          setError(`Failed to play audio: ${errorMessage}`);
           console.error("Error playing audio:", error);
         });
       } else if (!newFullscreenState && wasFullscreen) {
@@ -249,6 +243,45 @@ export default function Home() {
       {typeof window !== "undefined" && (
         <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm z-10">
           {isFullscreen ? "Fullscreen" : "Windowed"}
+        </div>
+      )}
+
+      {/* Error popup */}
+      {error && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 max-w-md mx-4 shadow-xl">
+            <div className="flex items-center mb-4">
+              <div className="flex-shrink-0">
+                <svg
+                  className="h-6 w-6 text-red-600"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z"
+                  />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-lg font-medium text-gray-900">Error</h3>
+              </div>
+            </div>
+            <div className="mt-2">
+              <p className="text-sm text-gray-500">{error}</p>
+            </div>
+            <div className="mt-4">
+              <button
+                onClick={() => setError(null)}
+                className="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-red-600 text-base font-medium text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500 sm:text-sm"
+              >
+                Close
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </div>
