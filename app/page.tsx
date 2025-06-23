@@ -6,8 +6,44 @@ export default function Home() {
   const isFullScreenRef = useRef(false);
   const [isMobile, setIsMobile] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isMuted, setIsMuted] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const audioRef = useRef<HTMLAudioElement>(null);
+
+  // Load mute preference from localStorage
+  useEffect(() => {
+    const savedMutePreference = localStorage.getItem("musicMuted");
+    if (savedMutePreference !== null) {
+      setIsMuted(JSON.parse(savedMutePreference));
+    }
+  }, []);
+
+  // Apply mute state to audio element
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.muted = isMuted;
+      // If unmuting, try to play the audio
+      if (!isMuted) {
+        audioRef.current.play().catch((error) => {
+          console.log("Audio play failed:", error);
+        });
+      }
+    }
+  }, [isMuted]);
+
+  // Save mute preference to localStorage
+  const toggleMute = () => {
+    const newMutedState = !isMuted;
+    setIsMuted(newMutedState);
+    localStorage.setItem("musicMuted", JSON.stringify(newMutedState));
+
+    // Ensure audio plays when unmuting
+    if (!newMutedState && audioRef.current) {
+      audioRef.current.play().catch((error) => {
+        console.log("Audio play failed on toggle:", error);
+      });
+    }
+  };
 
   // Check if device is mobile
   useEffect(() => {
@@ -81,8 +117,7 @@ export default function Home() {
   // Enter fullscreen
   const startFocus = async () => {
     const videoElement = videoRef.current;
-    const audioElement = audioRef.current;
-    if (!videoElement || !audioElement) return;
+    if (!videoElement) return;
 
     console.log("starting focus");
 
@@ -113,13 +148,6 @@ export default function Home() {
       console.error(error);
       return; // exit early, don't play audio
     }
-
-    try {
-      audioElement.play();
-    } catch (error) {
-      setError(`Error playing audio: ${error}`);
-      console.error(error);
-    }
   };
 
   // Update fullscreen state
@@ -130,15 +158,6 @@ export default function Home() {
         videoRef.current.pause();
       } catch (error) {
         setError(`Error pausing video: ${error}`);
-        console.error(error);
-      }
-    }
-
-    if (audioRef.current) {
-      try {
-        audioRef.current.pause();
-      } catch (error) {
-        setError(`Error pausing audio: ${error}`);
         console.error(error);
       }
     }
@@ -184,7 +203,8 @@ export default function Home() {
       <video
         ref={videoRef}
         src="/media/loop1.mp4" /* file lives in /public/videos/   */
-        poster="/media/preview1.png" /* preview image before video plays */
+        poster="/media/preview1.gif" /* preview image before video plays */
+        autoPlay={!isMobile}
         loop /* …and repeat forever            */
         muted
         preload="metadata" /* load just metadata for mobile performance */
@@ -194,13 +214,64 @@ export default function Home() {
       />
 
       {/* Hidden audio element for background music */}
-      <audio ref={audioRef} src="/media/song1.mp3" loop preload="auto" />
+      <audio
+        ref={audioRef}
+        src="/media/song1.mp3"
+        loop
+        preload="auto"
+        autoPlay={!isMuted}
+      />
 
       <button
         onClick={startFocus}
         className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
       >
         Touch Grass
+      </button>
+
+      {/* Mute Music Button */}
+      <button
+        onClick={toggleMute}
+        className="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white p-3 rounded-full hover:bg-opacity-70 transition-all duration-200 z-10"
+        aria-label={isMuted ? "Unmute music" : "Mute music"}
+      >
+        {isMuted ? (
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+            />
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"
+            />
+          </svg>
+        ) : (
+          <svg
+            className="w-6 h-6"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"
+            />
+          </svg>
+        )}
       </button>
 
       {/* Error popup */}
