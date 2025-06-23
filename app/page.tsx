@@ -88,7 +88,7 @@ export default function Home() {
 
     try {
       /* ➊ start playback (user-gesture requirement) */
-      await videoElement.play();
+      videoElement.play();
 
       // Request fullscreen on the video element itself
       if (videoElement.requestFullscreen) {
@@ -115,7 +115,7 @@ export default function Home() {
     }
 
     try {
-      await audioElement.play();
+      audioElement.play();
     } catch (error) {
       setError(`Error playing audio: ${error}`);
       console.error(error);
