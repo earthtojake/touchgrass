@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import screenfull from "screenfull";
 
 export default function Home() {
   const isFullScreenRef = useRef(false);
@@ -94,26 +95,6 @@ export default function Home() {
     }
   }, [isMobile]);
 
-  // Get the fullscreen element
-  const getFullscreenElement = () => {
-    // For mobile, check if video is playing and has mobile-fullscreen class
-    if (isMobile && videoRef.current) {
-      return (
-        !videoRef.current.paused &&
-        videoRef.current.classList.contains("mobile-fullscreen")
-      );
-    }
-
-    const fullscreenElement =
-      document.fullscreenElement ||
-      (document as any).webkitFullscreenElement ||
-      (document as any).mozFullScreenElement ||
-      (document as any).msFullscreenElement;
-
-    // Check if the fullscreen element is our video
-    return fullscreenElement === videoRef.current;
-  };
-
   // Enter fullscreen
   const startFocus = async () => {
     const videoElement = videoRef.current;
@@ -122,25 +103,10 @@ export default function Home() {
     console.log("starting focus");
 
     try {
-      /* ➊ start playback (user-gesture requirement) */
       videoElement.play();
-
-      // Request fullscreen on the video element itself
-      if (videoElement.requestFullscreen) {
-        await videoElement.requestFullscreen();
-      } else if ((videoElement as any).webkitRequestFullscreen) {
-        await (videoElement as any).webkitRequestFullscreen();
-      } else if ((videoElement as any).mozRequestFullScreen) {
-        await (videoElement as any).mozRequestFullScreen();
-      } else if ((videoElement as any).msRequestFullscreen) {
-        await (videoElement as any).msRequestFullscreen();
-      } else if ((videoElement as any).webkitEnterFullscreen) {
-        await (videoElement as any).webkitEnterFullscreen();
-      } else {
-        throw new Error("Fullscreen not supported on this device.");
+      if (screenfull.isEnabled && !screenfull.isFullscreen) {
+        await screenfull.request(videoElement, { navigationUI: "hide" });
       }
-
-      isFullScreenRef.current = true;
     } catch (error) {
       const errorMessage =
         error instanceof Error ? error.message : "Unknown fullscreen error";
@@ -168,7 +134,7 @@ export default function Home() {
     const handleFullscreenChange = () => {
       const wasFullscreen = isFullScreenRef.current;
 
-      isFullScreenRef.current = !!getFullscreenElement();
+      isFullScreenRef.current = screenfull.isFullscreen;
 
       if (wasFullscreen && !isFullScreenRef.current) {
         console.log("ending focus");
@@ -176,25 +142,10 @@ export default function Home() {
       }
     };
 
-    document.addEventListener("fullscreenchange", handleFullscreenChange);
-    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
-    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
-    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+    screenfull.on("change", handleFullscreenChange);
 
     return () => {
-      document.removeEventListener("fullscreenchange", handleFullscreenChange);
-      document.removeEventListener(
-        "webkitfullscreenchange",
-        handleFullscreenChange
-      );
-      document.removeEventListener(
-        "mozfullscreenchange",
-        handleFullscreenChange
-      );
-      document.removeEventListener(
-        "MSFullscreenChange",
-        handleFullscreenChange
-      );
+      screenfull.off("change", handleFullscreenChange);
     };
   }, []);
 
@@ -214,13 +165,13 @@ export default function Home() {
       />
 
       {/* Hidden audio element for background music */}
-      <audio
+      {/* <audio
         ref={audioRef}
         src="/media/song1.mp3"
         loop
         preload="auto"
         autoPlay={!isMuted}
-      />
+      /> */}
 
       <button
         onClick={startFocus}
