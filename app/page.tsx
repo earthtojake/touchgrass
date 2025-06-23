@@ -57,24 +57,16 @@ export default function Home() {
     }
   }, [isMobile]);
 
-  // Check if fullscreen is supported
-  const isFullscreenSupported = () => {
-    return (
-      document.fullscreenEnabled ||
-      (document as any).webkitFullscreenEnabled ||
-      (document as any).mozFullScreenEnabled ||
-      (document as any).msFullscreenEnabled
-    );
-  };
-
   // Get the fullscreen element
   const getFullscreenElement = () => {
-    return (
+    const fullscreenElement =
       document.fullscreenElement ||
       (document as any).webkitFullscreenElement ||
       (document as any).mozFullScreenElement ||
-      (document as any).msFullscreenElement
-    );
+      (document as any).msFullscreenElement;
+
+    // Check if the fullscreen element is our video
+    return fullscreenElement === videoRef.current;
   };
 
   // Enter fullscreen
@@ -83,6 +75,7 @@ export default function Home() {
     if (!videoElement) return;
 
     try {
+      // Request fullscreen on the video element itself
       if (videoElement.requestFullscreen) {
         await videoElement.requestFullscreen();
       } else if ((videoElement as any).webkitRequestFullscreen) {
@@ -212,7 +205,7 @@ export default function Home() {
       <audio ref={audioRef} src="/media/song1.mp3" preload="auto" />
 
       {/* Fullscreen toggle button - only show on desktop */}
-      {typeof window !== "undefined" && isFullscreenSupported() && (
+      {typeof window !== "undefined" && (
         <button
           onClick={toggleFullscreen}
           className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
