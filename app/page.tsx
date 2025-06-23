@@ -4,8 +4,58 @@ import { useState, useEffect, useRef } from "react";
 
 export default function Home() {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const audioRef = useRef<HTMLAudioElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Check if device is mobile
+  useEffect(() => {
+    const checkMobile = () => {
+      const userAgent =
+        navigator.userAgent || navigator.vendor || (window as any).opera;
+      const isIOS = /iPad|iPhone|iPod/.test(userAgent);
+      const isAndroid = /Android/.test(userAgent);
+      setIsMobile(isIOS || isAndroid);
+    };
+
+    checkMobile();
+  }, []);
+
+  // Handle video loading for mobile Safari
+  useEffect(() => {
+    if (videoRef.current && isMobile) {
+      const video = videoRef.current;
+
+      // Force load the video on mobile
+      video.load();
+
+      // Handle video loading events
+      const handleLoadedData = () => {
+        console.log("Video loaded successfully on mobile");
+        // Ensure video is visible after loading
+        video.style.display = "block";
+      };
+
+      const handleError = (e: Event) => {
+        console.error("Video loading error on mobile:", e);
+      };
+
+      const handleCanPlay = () => {
+        console.log("Video can play on mobile");
+        video.style.display = "block";
+      };
+
+      video.addEventListener("loadeddata", handleLoadedData);
+      video.addEventListener("error", handleError);
+      video.addEventListener("canplay", handleCanPlay);
+
+      return () => {
+        video.removeEventListener("loadeddata", handleLoadedData);
+        video.removeEventListener("error", handleError);
+        video.removeEventListener("canplay", handleCanPlay);
+      };
+    }
+  }, [isMobile]);
 
   // Check if fullscreen is supported
   const isFullscreenSupported = () => {
@@ -141,35 +191,38 @@ export default function Home() {
   }, [isFullscreen]);
 
   return (
-    <div className="relative h-full w-full">
+    <div className="relative w-full h-screen min-h-screen bg-black">
       <video
         ref={videoRef}
         src="/media/loop1.mp4" /* file lives in /public/videos/   */
+        poster="/media/preview1.png" /* preview image before video plays */
         loop /* …and repeat forever            */
         muted
         playsInline /* keeps iOS Safari inline         */
-        preload="auto" /* or "metadata" to save bytes     */
-        className="h-full w-full object-cover [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden" /* Tailwind—optional */
+        preload="metadata" /* load just metadata for mobile performance */
+        className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden" /* Full screen coverage */
         controls={false}
+        webkit-playsinline="true"
+        x5-playsinline="true"
+        x5-video-player-type="h5"
+        x5-video-player-fullscreen="true"
       />
 
       {/* Hidden audio element for background music */}
       <audio ref={audioRef} src="/media/song1.mp3" preload="auto" />
 
       {/* Fullscreen toggle button - only show on desktop */}
-      {typeof window !== "undefined" &&
-        window.innerWidth > 768 &&
-        isFullscreenSupported() && (
-          <button
-            onClick={toggleFullscreen}
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
-          >
-            Touch Grass
-          </button>
-        )}
+      {typeof window !== "undefined" && isFullscreenSupported() && (
+        <button
+          onClick={toggleFullscreen}
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
+        >
+          Touch Grass
+        </button>
+      )}
 
       {/* Fullscreen status indicator */}
-      {typeof window !== "undefined" && window.innerWidth > 768 && (
+      {typeof window !== "undefined" && (
         <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm z-10">
           {isFullscreen ? "Fullscreen" : "Windowed"}
         </div>
