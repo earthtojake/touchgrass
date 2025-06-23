@@ -59,6 +59,14 @@ export default function Home() {
 
   // Get the fullscreen element
   const getFullscreenElement = () => {
+    // For mobile, check if video is playing and has mobile-fullscreen class
+    if (isMobile && videoRef.current) {
+      return (
+        !videoRef.current.paused &&
+        videoRef.current.classList.contains("mobile-fullscreen")
+      );
+    }
+
     const fullscreenElement =
       document.fullscreenElement ||
       (document as any).webkitFullscreenElement ||
@@ -73,6 +81,19 @@ export default function Home() {
   const enterFullscreen = async () => {
     const videoElement = videoRef.current;
     if (!videoElement) return;
+
+    // iOS Safari doesn't support programmatic fullscreen
+    if (isMobile) {
+      // For mobile, just play the video and show it as large as possible
+      try {
+        await videoElement.play();
+        // Add a class to make it appear more fullscreen-like
+        videoElement.classList.add("mobile-fullscreen");
+      } catch (error) {
+        console.error("Error playing video on mobile:", error);
+      }
+      return;
+    }
 
     try {
       // Request fullscreen on the video element itself
@@ -92,6 +113,16 @@ export default function Home() {
 
   // Exit fullscreen
   const exitFullscreen = async () => {
+    // iOS Safari doesn't support programmatic fullscreen
+    if (isMobile) {
+      const videoElement = videoRef.current;
+      if (videoElement) {
+        videoElement.pause();
+        videoElement.classList.remove("mobile-fullscreen");
+      }
+      return;
+    }
+
     try {
       if (document.exitFullscreen) {
         await document.exitFullscreen();
@@ -193,7 +224,7 @@ export default function Home() {
         muted
         playsInline /* keeps iOS Safari inline         */
         preload="metadata" /* load just metadata for mobile performance */
-        className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden" /* Full screen coverage */
+        className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden transition-all duration-300 [&.mobile-fullscreen]:z-20 [&.mobile-fullscreen]:bg-black" /* Full screen coverage */
         controls={false}
         webkit-playsinline="true"
         x5-playsinline="true"
