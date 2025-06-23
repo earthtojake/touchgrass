@@ -1,103 +1,179 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useEffect, useRef } from "react";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm/6 text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-[family-name:var(--font-geist-mono)] font-semibold">
-              app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+  // Check if fullscreen is supported
+  const isFullscreenSupported = () => {
+    return (
+      document.fullscreenEnabled ||
+      (document as any).webkitFullscreenEnabled ||
+      (document as any).mozFullScreenEnabled ||
+      (document as any).msFullscreenEnabled
+    );
+  };
+
+  // Get the fullscreen element
+  const getFullscreenElement = () => {
+    return (
+      document.fullscreenElement ||
+      (document as any).webkitFullscreenElement ||
+      (document as any).mozFullScreenElement ||
+      (document as any).msFullscreenElement
+    );
+  };
+
+  // Enter fullscreen
+  const enterFullscreen = async () => {
+    const videoElement = videoRef.current;
+    if (!videoElement) return;
+
+    try {
+      if (videoElement.requestFullscreen) {
+        await videoElement.requestFullscreen();
+      } else if ((videoElement as any).webkitRequestFullscreen) {
+        await (videoElement as any).webkitRequestFullscreen();
+      } else if ((videoElement as any).mozRequestFullScreen) {
+        await (videoElement as any).mozRequestFullScreen();
+      } else if ((videoElement as any).msRequestFullscreen) {
+        await (videoElement as any).msRequestFullscreen();
+      }
+    } catch (error) {
+      console.error("Error entering fullscreen:", error);
+    }
+  };
+
+  // Exit fullscreen
+  const exitFullscreen = async () => {
+    try {
+      if (document.exitFullscreen) {
+        await document.exitFullscreen();
+      } else if ((document as any).webkitExitFullscreen) {
+        await (document as any).webkitExitFullscreen();
+      } else if ((document as any).mozCancelFullScreen) {
+        await (document as any).mozCancelFullScreen();
+      } else if ((document as any).msExitFullscreen) {
+        await (document as any).msExitFullscreen();
+      }
+    } catch (error) {
+      console.error("Error exiting fullscreen:", error);
+    }
+  };
+
+  // Toggle fullscreen
+  const toggleFullscreen = () => {
+    if (isFullscreen) {
+      exitFullscreen();
+    } else {
+      enterFullscreen();
+    }
+  };
+
+  // Update fullscreen state
+  const updateFullscreenState = () => {
+    const wasFullscreen = isFullscreen;
+    const newFullscreenState = !!getFullscreenElement();
+    setIsFullscreen(newFullscreenState);
+
+    // Handle video playback based on fullscreen state change
+    if (videoRef.current) {
+      if (newFullscreenState && !wasFullscreen) {
+        // Entering fullscreen - start playing video
+        videoRef.current.play().catch((error) => {
+          console.error("Error playing video:", error);
+        });
+      } else if (!newFullscreenState && wasFullscreen) {
+        // Exiting fullscreen - pause video
+        videoRef.current.pause();
+      }
+    }
+
+    // Handle audio based on fullscreen state change
+    if (audioRef.current) {
+      if (newFullscreenState && !wasFullscreen) {
+        // Entering fullscreen - start playing audio
+        audioRef.current.volume = 0.5; // Set volume to 50%
+        audioRef.current.loop = true; // Loop the song
+        audioRef.current.play().catch((error) => {
+          console.error("Error playing audio:", error);
+        });
+      } else if (!newFullscreenState && wasFullscreen) {
+        // Exiting fullscreen - stop audio
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0; // Reset to beginning
+      }
+    }
+  };
+
+  // Listen for fullscreen changes
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      updateFullscreenState();
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+    document.addEventListener("mozfullscreenchange", handleFullscreenChange);
+    document.addEventListener("MSFullscreenChange", handleFullscreenChange);
+
+    // Initial check
+    updateFullscreenState();
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener(
+        "webkitfullscreenchange",
+        handleFullscreenChange
+      );
+      document.removeEventListener(
+        "mozfullscreenchange",
+        handleFullscreenChange
+      );
+      document.removeEventListener(
+        "MSFullscreenChange",
+        handleFullscreenChange
+      );
+    };
+  }, [isFullscreen]);
+
+  return (
+    <div className="relative h-full w-full">
+      <video
+        ref={videoRef}
+        src="/media/loop1.mp4" /* file lives in /public/videos/   */
+        loop /* …and repeat forever            */
+        muted
+        playsInline /* keeps iOS Safari inline         */
+        preload="auto" /* or "metadata" to save bytes     */
+        className="h-full w-full object-cover [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden" /* Tailwind—optional */
+        controls={false}
+      />
+
+      {/* Hidden audio element for background music */}
+      <audio ref={audioRef} src="/media/song1.mp3" preload="auto" />
+
+      {/* Fullscreen toggle button - only show on desktop */}
+      {typeof window !== "undefined" &&
+        window.innerWidth > 768 &&
+        isFullscreenSupported() && (
+          <button
+            onClick={toggleFullscreen}
+            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+            Touch Grass
+          </button>
+        )}
+
+      {/* Fullscreen status indicator */}
+      {typeof window !== "undefined" && window.innerWidth > 768 && (
+        <div className="absolute top-4 left-4 bg-black bg-opacity-50 text-white px-3 py-1 rounded text-sm z-10">
+          {isFullscreen ? "Fullscreen" : "Windowed"}
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
+      )}
     </div>
   );
 }
