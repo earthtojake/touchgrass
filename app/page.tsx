@@ -136,6 +136,7 @@ export default function Home() {
       if (screenfull.isEnabled && screenfull.isFullscreen) {
         screenfull.exit();
       }
+      handleEndFs();
     };
 
     window.addEventListener("pointermove", handleMouseMoveOrKeyboardPress);
