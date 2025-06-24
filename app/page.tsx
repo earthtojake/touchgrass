@@ -132,13 +132,14 @@ export default function Home() {
       handleWebkitPresentationModeChanged
     );
 
-    const handleMouseLeave = () => console.log("[mouseleave] mouse leave");
+    const handleMouseMoveOrKeyboardPress = () => {
+      if (screenfull.isEnabled && screenfull.isFullscreen) {
+        screenfull.exit();
+      }
+    };
 
-    const handlePageHide = (e: PageTransitionEvent) =>
-      console.log("[pagehide] page hide", e.persisted);
-
-    document.addEventListener("mouseleave", handleMouseLeave);
-    window.addEventListener("pagehide", handlePageHide);
+    window.addEventListener("pointermove", handleMouseMoveOrKeyboardPress);
+    window.addEventListener("keydown", handleMouseMoveOrKeyboardPress);
 
     return () => {
       if (screenfull.isEnabled) {
@@ -155,8 +156,8 @@ export default function Home() {
         handleWebkitPresentationModeChanged
       );
 
-      document.removeEventListener("mouseleave", handleMouseLeave);
-      window.removeEventListener("pagehide", handlePageHide);
+      window.removeEventListener("pointermove", handleMouseMoveOrKeyboardPress);
+      window.removeEventListener("keydown", handleMouseMoveOrKeyboardPress);
     };
   }, []);
 
