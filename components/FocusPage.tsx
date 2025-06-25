@@ -15,7 +15,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
 
   return (
     <div
-      className="w-full h-full bg-black flex items-center justify-center relative"
+      className="fixed top-0 left-0 bottom-0 right-0 bg-black flex items-center justify-center"
       ref={containerRef}
     >
       {/* Canvas overlay for drawing - only on mobile */}
@@ -27,7 +27,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           touched grass for
         </p>
         <p className="text-5xl md:text-8xl rounded-sm px-2">
-          {formatDuration(currentFocusSeconds, currentFocusSeconds >= 60)}
+          {formatDuration(currentFocusSeconds, true)}
         </p>
         <p className="rounded-sm px-2">
           keep this tab open and your device unlocked
