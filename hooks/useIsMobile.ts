@@ -1,9 +1,13 @@
+"use client";
+
 // hooks/useIsMobile.ts
 import { useState, useEffect } from "react";
 
 export function useIsMobile(breakpoint = 768) {
   // Default ‘false’ avoids hydration mismatch; we'll update after mount
   const [isMobile, setIsMobile] = useState(false);
+
+  const isIphone = navigator.userAgent.includes("iPhone");
 
   useEffect(() => {
     const mql = window.matchMedia(`(max-width:${breakpoint}px)`);
@@ -19,5 +23,5 @@ export function useIsMobile(breakpoint = 768) {
     };
   }, [breakpoint]);
 
-  return isMobile;
+  return isMobile || isIphone;
 }
