@@ -47,6 +47,31 @@ export default function Home() {
       }
     }
 
+    // iOS Safari navigation hiding
+    if (
+      navigator.userAgent.includes("iPhone") ||
+      navigator.userAgent.includes("iPad")
+    ) {
+      // Hide navigation bar on iOS Safari
+      if (document.documentElement.requestFullscreen) {
+        try {
+          await document.documentElement.requestFullscreen();
+        } catch (err) {
+          console.log(
+            "iOS fullscreen request failed, continuing with normal flow"
+          );
+        }
+      }
+
+      // Add CSS to hide navigation elements
+      document.body.style.position = "fixed";
+      document.body.style.top = "0";
+      document.body.style.left = "0";
+      document.body.style.width = "100%";
+      document.body.style.height = "100%";
+      document.body.style.overflow = "hidden";
+    }
+
     // make video element fullscreen
     if (screenfull.isEnabled && !screenfull.isFullscreen) {
       await screenfull.request(undefined, { navigationUI: "hide" });
@@ -66,7 +91,7 @@ export default function Home() {
 
   // Listen for focus event changes
   useEffect(() => {
-    const handleUpdateFocus = (isFocus: boolean) => {
+    const handleUpdateFocus = async (isFocus: boolean) => {
       const wasFocus = isFocusRef.current;
 
       isFocusRef.current = isFocus;
@@ -84,12 +109,35 @@ export default function Home() {
         // Release wake lock
         if (wakeLockRef.current) {
           try {
-            wakeLockRef.current.release();
+            await wakeLockRef.current.release();
             wakeLockRef.current = null;
             console.log("Wake Lock released");
           } catch (err) {
             console.error("Error releasing Wake Lock:", err);
           }
+        }
+
+        // Restore iOS Safari navigation
+        if (
+          navigator.userAgent.includes("iPhone") ||
+          navigator.userAgent.includes("iPad")
+        ) {
+          // Exit fullscreen if active
+          if (document.fullscreenElement) {
+            try {
+              await document.exitFullscreen();
+            } catch (err) {
+              console.log("iOS fullscreen exit failed");
+            }
+          }
+
+          // Restore normal body styles
+          document.body.style.position = "";
+          document.body.style.top = "";
+          document.body.style.left = "";
+          document.body.style.width = "";
+          document.body.style.height = "";
+          document.body.style.overflow = "";
         }
 
         // Calculate duration in minutes and add to focus-duration

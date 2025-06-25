@@ -15,6 +15,13 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "touchsomegrass.xyz",
   description: "touch some grass",
+  viewport:
+    "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
+  other: {
+    "apple-mobile-web-app-capable": "yes",
+    "apple-mobile-web-app-status-bar-style": "black-translucent",
+    "mobile-web-app-capable": "yes",
+  },
 };
 
 export default function RootLayout({
