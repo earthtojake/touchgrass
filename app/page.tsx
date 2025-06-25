@@ -229,8 +229,10 @@ export default function Home() {
         // Focus mode screen
         <div className="w-full h-full bg-black flex items-center justify-center">
           <div className="text-gray-800 text-5xl md:text-8xl font-semibold text-center flex flex-col items-center gap-y-4">
-            <span>touched grass for</span>
-            <span>{formatDuration(currentFocusMinutes, true)}</span>
+            <span className="text-3xl md:text-6xl">touched grass for</span>
+            <span className="text-5xl md:text-8xl">
+              {formatDuration(currentFocusMinutes, true)}
+            </span>
           </div>
         </div>
       ) : (
