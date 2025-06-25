@@ -182,15 +182,11 @@ export default function Home() {
     }
 
     // Listen for exit focus events
-    [
-      "pagehide",
-      "pointerdown",
-      "pointerleave",
-      "keydown",
-      "mousewheel",
-    ].forEach((event) => {
-      window.addEventListener(event, handleExitFocus);
-    });
+    ["pagehide", "pointerup", "pointerleave", "keydown", "mousewheel"].forEach(
+      (event) => {
+        window.addEventListener(event, handleExitFocus);
+      }
+    );
 
     // Listen for visibility change events (e.g. device locked, tab changes)
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -211,7 +207,7 @@ export default function Home() {
 
       [
         "pagehide",
-        "pointerdown",
+        "pointerup",
         "pointerleave",
         "keydown",
         "mousewheel",
@@ -228,11 +224,12 @@ export default function Home() {
       {isFocus ? (
         // Focus mode screen
         <div className="w-full h-full bg-black flex items-center justify-center">
-          <div className="text-gray-800 text-5xl md:text-8xl font-semibold text-center flex flex-col items-center gap-y-4">
-            <span className="text-3xl md:text-6xl">touched grass for</span>
+          <div className="text-gray-800 font-semibold text-center flex flex-col items-center gap-y-4">
+            <span className="text-2xl md:text-4xl">touched grass for</span>
             <span className="text-5xl md:text-8xl">
               {formatDuration(currentFocusMinutes, true)}
             </span>
+            <span>do not exit this tab or lock your device</span>
           </div>
         </div>
       ) : (
