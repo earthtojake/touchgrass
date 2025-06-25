@@ -84,16 +84,9 @@ export default function Home() {
     };
 
     const handleEnterPip = async () => {
-      console.log("enterpictureinpicture");
-
       video.pause();
       await closePip(video);
-
       handleEndFs();
-    };
-
-    const handleEndPip = async () => {
-      console.log("exitpictureinpicture");
     };
 
     const handleWebkitPresentationModeChanged = async (e: Event) => {
@@ -111,31 +104,29 @@ export default function Home() {
       handleUpdateFs(mode === "fullscreen");
     };
 
-    if (screenfull.isEnabled) {
-      screenfull.on("change", handleUpdateFsStateWithScreenfull);
-    } else {
-      video.addEventListener("webkitbeginfullscreen", handleStartFs);
-      video.addEventListener("webkitendfullscreen", handleEndFs);
-    }
-
-    video.addEventListener("enterpictureinpicture", handleEnterPip);
-    video.addEventListener("leavepictureinpicture", handleEndPip);
-    video.addEventListener(
-      "webkitpresentationmodechanged",
-      handleWebkitPresentationModeChanged
-    );
-
-    const handleMouseMoveOrKeyboardPress = () => {
-      console.log("mouse move or keyboard press");
+    const handleMouseOrKeyboardInteraction = () => {
       if (screenfull.isEnabled && screenfull.isFullscreen) {
         screenfull.exit();
       }
       handleEndFs();
     };
 
-    window.addEventListener("pointermove", handleMouseMoveOrKeyboardPress);
-    window.addEventListener("keydown", handleMouseMoveOrKeyboardPress);
-    window.addEventListener("mousewheel", handleMouseMoveOrKeyboardPress);
+    // Listen for fullscreen changes
+    if (screenfull.isEnabled) {
+      screenfull.on("change", handleUpdateFsStateWithScreenfull);
+    }
+
+    // Listen for picture-in-picture events
+    video.addEventListener("enterpictureinpicture", handleEnterPip);
+    video.addEventListener(
+      "webkitpresentationmodechanged",
+      handleWebkitPresentationModeChanged
+    );
+
+    // Listen for mouse or keyboard interaction
+    window.addEventListener("pointermove", handleMouseOrKeyboardInteraction);
+    window.addEventListener("keydown", handleMouseOrKeyboardInteraction);
+    window.addEventListener("mousewheel", handleMouseOrKeyboardInteraction);
 
     return () => {
       if (screenfull.isEnabled) {
@@ -146,15 +137,20 @@ export default function Home() {
       }
 
       video.removeEventListener("enterpictureinpicture", handleEnterPip);
-      video.removeEventListener("leavepictureinpicture", handleEndPip);
       video.removeEventListener(
         "webkitpresentationmodechanged",
         handleWebkitPresentationModeChanged
       );
 
-      window.removeEventListener("pointermove", handleMouseMoveOrKeyboardPress);
-      window.removeEventListener("keydown", handleMouseMoveOrKeyboardPress);
-      window.removeEventListener("mousewheel", handleMouseMoveOrKeyboardPress);
+      window.removeEventListener(
+        "pointermove",
+        handleMouseOrKeyboardInteraction
+      );
+      window.removeEventListener("keydown", handleMouseOrKeyboardInteraction);
+      window.removeEventListener(
+        "mousewheel",
+        handleMouseOrKeyboardInteraction
+      );
     };
   }, []);
 
