@@ -3,6 +3,7 @@
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { closePip } from "@/lib/close-pip";
 import { formatDuration } from "@/lib/format-duration";
+import AudioPlayer from "@/components/AudioPlayer";
 import { useState, useEffect, useRef } from "react";
 import screenfull from "screenfull";
 import { useLocalStorage } from "usehooks-ts";
@@ -178,15 +179,6 @@ export default function Home() {
         </div>
       )}
 
-      {/* Hidden audio element for background music */}
-      {/* <audio
-        ref={audioRef}
-        src="/media/song1.mp3"
-        loop
-        preload="auto"
-        autoPlay={!isMuted}
-      /> */}
-
       <button
         onClick={startFocus}
         className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
@@ -209,6 +201,8 @@ export default function Home() {
           <span>{formatDuration(focusDuration)}</span>
         </div>
       </div>
+
+      <AudioPlayer />
     </div>
   );
 }
