@@ -15,16 +15,16 @@ export default function Home() {
   const [isFocus, setIsFocus] = useState(false);
   const fullscreenStartTimeRef = useRef<number | null>(null);
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
-  const [currentFocusMinutes, setCurrentFocusMinutes] = useState(0);
+  const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [focusDuration, setFocusDuration] = useLocalStorage(
-    "touchgrass-total",
+  const [totalFocusDuration, setTotalFocusDuration] = useLocalStorage(
+    "touchgrass-total-focus",
     0
   );
-  const [lastSessionDuration, setLastSessionDuration] = useState(0);
-  const [longestSessionDuration, setLongestSessionDuration] = useLocalStorage(
-    "touchgrass-longest",
+  const [lastFocusDuration, setLastFocusDuration] = useState(0);
+  const [longestFocusDuration, setLongestFocusDuration] = useLocalStorage(
+    "touchgrass-longest-focus",
     0
   );
 
@@ -81,12 +81,25 @@ export default function Home() {
     fullscreenStartTimeRef.current = Date.now();
     isFocusRef.current = true;
     setIsFocus(true);
-    setCurrentFocusMinutes(0);
+    setCurrentFocusSeconds(0);
 
-    // Start timer that updates every 60 seconds
+    // Start timer that updates every second for the first 60 seconds
     timerIntervalRef.current = setInterval(() => {
-      setCurrentFocusMinutes((prev) => prev + 1);
-    }, 60000); // 60 seconds = 60000 milliseconds
+      setCurrentFocusSeconds((prev) => {
+        const newSeconds = prev + 1;
+        // After 60 seconds, switch to updating every 60 seconds (for minutes)
+        if (newSeconds === 60) {
+          // Clear the current interval and start a new one for minutes
+          if (timerIntervalRef.current) {
+            clearInterval(timerIntervalRef.current);
+            timerIntervalRef.current = setInterval(() => {
+              setCurrentFocusSeconds((prevSeconds) => prevSeconds + 60);
+            }, 60000); // 60 seconds = 60000 milliseconds
+          }
+        }
+        return newSeconds;
+      });
+    }, 1000); // 1 second = 1000 milliseconds
   };
 
   const isMobile = useIsMobile();
@@ -145,16 +158,13 @@ export default function Home() {
         // Calculate duration in minutes and add to focus-duration
         if (fullscreenStartTimeRef.current) {
           const durationMs = Date.now() - fullscreenStartTimeRef.current;
-          const durationMinutes = Math.floor(durationMs / (1000 * 60)); // Convert to minutes
-          setFocusDuration((prev) => prev + durationMinutes);
-          setLastSessionDuration(durationMinutes);
-          setLongestSessionDuration((prev) => Math.max(prev, durationMinutes));
-          fullscreenStartTimeRef.current = null;
-          console.log(
-            `Added ${durationMinutes} minutes to focus duration. Total: ${
-              focusDuration + durationMinutes
-            }`
+          const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
+          setLastFocusDuration(durationSecs);
+          setTotalFocusDuration((totalSecs) => totalSecs + durationSecs);
+          setLongestFocusDuration((longestSecs) =>
+            Math.max(longestSecs, durationSecs)
           );
+          fullscreenStartTimeRef.current = null;
         }
       }
     };
@@ -227,7 +237,7 @@ export default function Home() {
           <div className="text-gray-800 font-semibold text-center flex flex-col items-center gap-y-4">
             <span className="text-2xl md:text-4xl">touched grass for</span>
             <span className="text-5xl md:text-8xl">
-              {formatDuration(currentFocusMinutes, true)}
+              {formatDuration(currentFocusSeconds, currentFocusSeconds >= 60)}
             </span>
             <span>do not exit this tab or lock your device</span>
           </div>
@@ -249,15 +259,15 @@ export default function Home() {
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg z-10 text-sm space-y-1">
             <div className="flex items-center justify-between w-full gap-x-8">
               <span className="font-bold">Last&nbsp;</span>
-              <span>{formatDuration(lastSessionDuration)}</span>
+              <span>{formatDuration(lastFocusDuration)}</span>
             </div>
             <div className="flex items-center justify-between w-full gap-x-8">
               <span className="font-bold">Longest&nbsp;</span>
-              <span>{formatDuration(longestSessionDuration)}</span>
+              <span>{formatDuration(longestFocusDuration)}</span>
             </div>
             <div className="flex items-center justify-between w-full gap-x-8">
               <span className="font-bold">Total&nbsp;</span>
-              <span>{formatDuration(focusDuration)}</span>
+              <span>{formatDuration(totalFocusDuration)}</span>
             </div>
           </div>
         </>
