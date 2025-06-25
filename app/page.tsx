@@ -1,6 +1,7 @@
 "use client";
 
 import { closePip } from "@/lib/close-pip";
+import { formatDuration } from "@/lib/format-duration";
 import { useState, useEffect, useRef } from "react";
 import screenfull from "screenfull";
 import { useLocalStorage } from "usehooks-ts";
@@ -13,10 +14,14 @@ export default function Home() {
   const fullscreenStartTimeRef = useRef<number | null>(null);
 
   const [focusDuration, setFocusDuration] = useLocalStorage(
-    "focus-duration",
+    "touchgrass-total-duration",
     0
   );
   const [lastSessionDuration, setLastSessionDuration] = useState(0);
+  const [longestSessionDuration, setLongestSessionDuration] = useLocalStorage(
+    "touchgrass-longest-duration",
+    0
+  );
 
   // Check if device is mobile
   useEffect(() => {
@@ -62,11 +67,10 @@ export default function Home() {
         console.log("exited fullscreen");
         // Calculate duration and add to focus-duration
         if (fullscreenStartTimeRef.current) {
-          const duration = Math.floor(
-            (Date.now() - fullscreenStartTimeRef.current) / 1000
-          ); // Convert to seconds
+          const duration = Date.now() - fullscreenStartTimeRef.current;
           setFocusDuration((prev) => prev + duration);
           setLastSessionDuration(duration);
+          setLongestSessionDuration((prev) => Math.max(prev, duration));
           fullscreenStartTimeRef.current = null;
           console.log(
             `Added ${duration} seconds to focus duration. Total: ${
@@ -133,6 +137,7 @@ export default function Home() {
     );
 
     const handleMouseMoveOrKeyboardPress = () => {
+      console.log("mouse move or keyboard press");
       if (screenfull.isEnabled && screenfull.isFullscreen) {
         screenfull.exit();
       }
@@ -141,6 +146,7 @@ export default function Home() {
 
     window.addEventListener("pointermove", handleMouseMoveOrKeyboardPress);
     window.addEventListener("keydown", handleMouseMoveOrKeyboardPress);
+    window.addEventListener("mousewheel", handleMouseMoveOrKeyboardPress);
 
     return () => {
       if (screenfull.isEnabled) {
@@ -159,6 +165,7 @@ export default function Home() {
 
       window.removeEventListener("pointermove", handleMouseMoveOrKeyboardPress);
       window.removeEventListener("keydown", handleMouseMoveOrKeyboardPress);
+      window.removeEventListener("mousewheel", handleMouseMoveOrKeyboardPress);
     };
   }, []);
 
@@ -208,13 +215,17 @@ export default function Home() {
 
       {/* Focus Duration Display */}
       <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg z-10 text-sm space-y-1">
-        <div>
-          Last Session: {Math.floor(lastSessionDuration / 60)}m{" "}
-          {lastSessionDuration % 60}s
+        <div className="flex items-center justify-between w-full gap-x-8">
+          <span className="font-bold">Last&nbsp;</span>
+          <span>{formatDuration(lastSessionDuration)}</span>
         </div>
-        <div>
-          Total Focus Time: {Math.floor(focusDuration / 60)}m{" "}
-          {focusDuration % 60}s
+        <div className="flex items-center justify-between w-full gap-x-8">
+          <span className="font-bold">Longest&nbsp;</span>
+          <span>{formatDuration(longestSessionDuration)}</span>
+        </div>
+        <div className="flex items-center justify-between w-full gap-x-8">
+          <span className="font-bold">Total&nbsp;</span>
+          <span>{formatDuration(focusDuration)}</span>
         </div>
       </div>
     </div>
