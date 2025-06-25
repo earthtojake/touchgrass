@@ -30,7 +30,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           {formatDuration(currentFocusSeconds, currentFocusSeconds >= 60)}
         </p>
         <p className="rounded-sm px-2">
-          do not exit this tab or lock your device
+          keep this tab open and your device unlocked
         </p>
       </div>
     </div>
