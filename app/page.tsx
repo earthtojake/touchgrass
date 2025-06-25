@@ -89,6 +89,8 @@ export default function Home() {
     }, 60000); // 60 seconds = 60000 milliseconds
   };
 
+  const isMobile = useIsMobile();
+
   // Listen for focus event changes
   useEffect(() => {
     const handleUpdateFocus = async (isFocus: boolean) => {
@@ -181,12 +183,16 @@ export default function Home() {
       screenfull.on("change", handleScreenfullChange);
     }
 
+    const windowEvents = !isMobile
+      ? // desktop events
+        ["pagehide", "mouseup", "mouseleave", "keydown", "mousewheel"]
+      : // mobile events
+        ["pagehide"];
+
     // Listen for exit focus events
-    ["pagehide", "mouseup", "mouseleave", "keydown", "mousewheel"].forEach(
-      (event) => {
-        window.addEventListener(event, handleExitFocus);
-      }
-    );
+    windowEvents.forEach((event) => {
+      window.addEventListener(event, handleExitFocus);
+    });
 
     // Listen for visibility change events (e.g. device locked, tab changes)
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -205,15 +211,13 @@ export default function Home() {
         timerIntervalRef.current = null;
       }
 
-      ["pagehide", "mouseup", "mouseleave", "keydown", "mousewheel"].forEach(
-        (event) => {
-          window.removeEventListener(event, handleExitFocus);
-        }
-      );
+      windowEvents.forEach((event) => {
+        window.removeEventListener(event, handleExitFocus);
+      });
 
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, []);
+  }, [isMobile]);
 
   return (
     <div className="relative w-full h-screen min-h-screen bg-[#2b4927] overflow-hidden">
