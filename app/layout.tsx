@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "touch-grass.xyz",
-  description: "go touch grass",
+  title: "touchsomegrass.xyz",
+  description: "touch some grass",
 };
 
 export default function RootLayout({

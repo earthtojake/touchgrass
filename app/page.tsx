@@ -7,203 +7,214 @@ import AudioPlayer from "@/components/AudioPlayer";
 import { useState, useEffect, useRef } from "react";
 import screenfull from "screenfull";
 import { useLocalStorage } from "usehooks-ts";
+import Image from "next/image";
+import VideoBackground from "@/components/VideoBackground";
 
 export default function Home() {
-  const isFsRef = useRef(false);
-  const [isFs, setIsFs] = useState(false);
-  const videoRef = useRef<HTMLVideoElement>(null);
+  const isFocusRef = useRef(false);
+  const [isFocus, setIsFocus] = useState(false);
   const fullscreenStartTimeRef = useRef<number | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const [currentFocusMinutes, setCurrentFocusMinutes] = useState(0);
+  const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const [focusDuration, setFocusDuration] = useLocalStorage(
-    "touchgrass-total-duration",
+    "touchgrass-total",
     0
   );
   const [lastSessionDuration, setLastSessionDuration] = useState(0);
   const [longestSessionDuration, setLongestSessionDuration] = useLocalStorage(
-    "touchgrass-longest-duration",
+    "touchgrass-longest",
     0
   );
 
-  const isMobile = useIsMobile();
-
   // Enter fullscreen
   const startFocus = async () => {
-    const videoElement = videoRef.current;
-    if (!videoElement) return;
+    console.log("enter focus");
 
-    console.log("starting focus");
+    // Enable wake lock to prevent device sleep
+    if ("wakeLock" in navigator) {
+      try {
+        const wakeLock = await navigator.wakeLock.request("screen");
+        console.log("Wake Lock is active");
 
-    // on safari, video element should auto-fullscreen
-    videoElement.play();
+        // Store wake lock reference for cleanup
+        wakeLockRef.current = wakeLock;
+      } catch (err) {
+        console.error("Wake Lock request failed:", err);
+        // do not allow focus mode to start if wakelock not enabled
+        return;
+      }
+    }
 
     // make video element fullscreen
     if (screenfull.isEnabled && !screenfull.isFullscreen) {
-      await screenfull.request(videoElement, { navigationUI: "hide" });
+      await screenfull.request(undefined, { navigationUI: "hide" });
     }
+
+    // initialize focus state
+    fullscreenStartTimeRef.current = Date.now();
+    isFocusRef.current = true;
+    setIsFocus(true);
+    setCurrentFocusMinutes(0);
+
+    // Start timer that updates every 60 seconds
+    timerIntervalRef.current = setInterval(() => {
+      setCurrentFocusMinutes((prev) => prev + 1);
+    }, 60000); // 60 seconds = 60000 milliseconds
   };
 
-  // Listen for fullscreen changes
+  // Listen for focus event changes
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
+    const handleUpdateFocus = (isFocus: boolean) => {
+      const wasFocus = isFocusRef.current;
 
-    const handleUpdateFs = (isFs: boolean) => {
-      const wasFs = isFsRef.current;
+      isFocusRef.current = isFocus;
+      setIsFocus(isFocus);
 
-      isFsRef.current = isFs;
-      setIsFs(isFs);
+      if (wasFocus && !isFocus) {
+        console.log("exited focus");
 
-      if (wasFs && !isFs) {
-        console.log("exited fullscreen");
-        // Calculate duration and add to focus-duration
+        // Clear the timer interval
+        if (timerIntervalRef.current) {
+          clearInterval(timerIntervalRef.current);
+          timerIntervalRef.current = null;
+        }
+
+        // Release wake lock
+        if (wakeLockRef.current) {
+          try {
+            wakeLockRef.current.release();
+            wakeLockRef.current = null;
+            console.log("Wake Lock released");
+          } catch (err) {
+            console.error("Error releasing Wake Lock:", err);
+          }
+        }
+
+        // Calculate duration in minutes and add to focus-duration
         if (fullscreenStartTimeRef.current) {
-          const duration = Date.now() - fullscreenStartTimeRef.current;
-          setFocusDuration((prev) => prev + duration);
-          setLastSessionDuration(duration);
-          setLongestSessionDuration((prev) => Math.max(prev, duration));
+          const durationMs = Date.now() - fullscreenStartTimeRef.current;
+          const durationMinutes = Math.floor(durationMs / (1000 * 60)); // Convert to minutes
+          setFocusDuration((prev) => prev + durationMinutes);
+          setLastSessionDuration(durationMinutes);
+          setLongestSessionDuration((prev) => Math.max(prev, durationMinutes));
           fullscreenStartTimeRef.current = null;
           console.log(
-            `Added ${duration} seconds to focus duration. Total: ${
-              focusDuration + duration
+            `Added ${durationMinutes} minutes to focus duration. Total: ${
+              focusDuration + durationMinutes
             }`
           );
         }
-      } else if (!wasFs && isFs) {
-        console.log("entered fullscreen");
-        // Record start time
-        fullscreenStartTimeRef.current = Date.now();
       }
     };
 
-    const handleEndFs = () => handleUpdateFs(false);
-    const handleStartFs = () => handleUpdateFs(true);
-
-    const handleUpdateFsStateWithScreenfull = () => {
+    const handleScreenfullChange = () => {
       if (screenfull.isEnabled) {
-        handleUpdateFs(screenfull.isFullscreen);
+        handleUpdateFocus(screenfull.isFullscreen);
       }
     };
 
-    const handleEnterPip = async () => {
-      video.pause();
-      await closePip(video);
-      handleEndFs();
-    };
-
-    const handleWebkitPresentationModeChanged = async (e: Event) => {
-      const mode = (e.target as any).webkitPresentationMode; // 'inline' | 'picture-in-picture' | 'fullscreen'
-      console.log("webkitPresentationModeChanged", mode);
-      if (mode === "picture-in-picture" || mode === "inline") {
-        // Exited fullscreen
-
-        video.pause();
-        if (mode === "picture-in-picture") {
-          await closePip(video);
-        }
-      }
-
-      handleUpdateFs(mode === "fullscreen");
-    };
-
-    const handleMouseOrKeyboardInteraction = () => {
+    const handleExitFocus = () => {
       if (screenfull.isEnabled && screenfull.isFullscreen) {
         screenfull.exit();
       }
-      handleEndFs();
+      handleUpdateFocus(false);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "hidden") {
+        handleExitFocus();
+      }
     };
 
     // Listen for fullscreen changes
     if (screenfull.isEnabled) {
-      screenfull.on("change", handleUpdateFsStateWithScreenfull);
+      screenfull.on("change", handleScreenfullChange);
     }
 
-    // Listen for picture-in-picture events
-    video.addEventListener("enterpictureinpicture", handleEnterPip);
-    video.addEventListener(
-      "webkitpresentationmodechanged",
-      handleWebkitPresentationModeChanged
-    );
+    // Listen for exit focus events
+    [
+      "pagehide",
+      "pointerdown",
+      "pointerleave",
+      "keydown",
+      "mousewheel",
+    ].forEach((event) => {
+      window.addEventListener(event, handleExitFocus);
+    });
 
-    // Listen for mouse or keyboard interaction
-    window.addEventListener("pointermove", handleMouseOrKeyboardInteraction);
-    window.addEventListener("keydown", handleMouseOrKeyboardInteraction);
-    window.addEventListener("mousewheel", handleMouseOrKeyboardInteraction);
+    // Listen for visibility change events (e.g. device locked, tab changes)
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
+    // Listen for beforeunload events (e.g. user closes tab)
+    window.onbeforeunload = handleExitFocus;
 
     return () => {
       if (screenfull.isEnabled) {
-        screenfull.off("change", handleUpdateFsStateWithScreenfull);
-      } else {
-        video.removeEventListener("webkitbeginfullscreen", handleStartFs);
-        video.removeEventListener("webkitendfullscreen", handleEndFs);
+        screenfull.off("change", handleScreenfullChange);
       }
 
-      video.removeEventListener("enterpictureinpicture", handleEnterPip);
-      video.removeEventListener(
-        "webkitpresentationmodechanged",
-        handleWebkitPresentationModeChanged
-      );
+      // Clear timer interval on cleanup
+      if (timerIntervalRef.current) {
+        clearInterval(timerIntervalRef.current);
+        timerIntervalRef.current = null;
+      }
 
-      window.removeEventListener(
-        "pointermove",
-        handleMouseOrKeyboardInteraction
-      );
-      window.removeEventListener("keydown", handleMouseOrKeyboardInteraction);
-      window.removeEventListener(
+      [
+        "pagehide",
+        "pointerdown",
+        "pointerleave",
+        "keydown",
         "mousewheel",
-        handleMouseOrKeyboardInteraction
-      );
+      ].forEach((event) => {
+        window.removeEventListener(event, handleExitFocus);
+      });
+
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
   }, []);
 
   return (
     <div className="relative w-full h-screen min-h-screen bg-[#2b4927] overflow-hidden">
-      <video
-        ref={videoRef}
-        src="/media/loop1.mp4" /* file lives in /public/videos/   */
-        poster="/media/preview1.png"
-        autoPlay
-        loop /* …and repeat forever            */
-        muted
-        preload="metadata" /* load just metadata for mobile performance */
-        className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden transition-all duration-300 [&.mobile-fullscreen]:z-20 [&.mobile-fullscreen]:bg-black" /* Full screen coverage */
-        playsInline={false}
-      />
-
-      {/* Mobile Preview Image Overlay */}
-      {isMobile && (
-        <div className="absolute inset-0 w-full h-full">
-          <img
-            src="/media/preview1.gif"
-            alt="Preview"
-            className="w-full h-full object-cover object-center"
-          />
+      {isFocus ? (
+        // Focus mode screen
+        <div className="w-full h-full bg-black flex items-center justify-center">
+          <div className="text-gray-800 text-5xl md:text-8xl font-semibold text-center flex flex-col items-center gap-y-4">
+            <span>touched grass for</span>
+            <span>{formatDuration(currentFocusMinutes, true)}</span>
+          </div>
         </div>
+      ) : (
+        // Normal content
+        <>
+          <VideoBackground />
+          <AudioPlayer />
+
+          <button
+            onClick={startFocus}
+            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
+          >
+            Touch Grass
+          </button>
+
+          {/* Focus Duration Display */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg z-10 text-sm space-y-1">
+            <div className="flex items-center justify-between w-full gap-x-8">
+              <span className="font-bold">Last&nbsp;</span>
+              <span>{formatDuration(lastSessionDuration)}</span>
+            </div>
+            <div className="flex items-center justify-between w-full gap-x-8">
+              <span className="font-bold">Longest&nbsp;</span>
+              <span>{formatDuration(longestSessionDuration)}</span>
+            </div>
+            <div className="flex items-center justify-between w-full gap-x-8">
+              <span className="font-bold">Total&nbsp;</span>
+              <span>{formatDuration(focusDuration)}</span>
+            </div>
+          </div>
+        </>
       )}
-
-      <button
-        onClick={startFocus}
-        className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
-      >
-        Touch Grass
-      </button>
-
-      {/* Focus Duration Display */}
-      <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg z-10 text-sm space-y-1">
-        <div className="flex items-center justify-between w-full gap-x-8">
-          <span className="font-bold">Last&nbsp;</span>
-          <span>{formatDuration(lastSessionDuration)}</span>
-        </div>
-        <div className="flex items-center justify-between w-full gap-x-8">
-          <span className="font-bold">Longest&nbsp;</span>
-          <span>{formatDuration(longestSessionDuration)}</span>
-        </div>
-        <div className="flex items-center justify-between w-full gap-x-8">
-          <span className="font-bold">Total&nbsp;</span>
-          <span>{formatDuration(focusDuration)}</span>
-        </div>
-      </div>
-
-      <AudioPlayer />
     </div>
   );
 }

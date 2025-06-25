@@ -49,10 +49,6 @@ export default function AudioPlayer() {
   };
 
   useEffect(() => {
-    console.log("isAudioPlaying", isAudioPlaying);
-  }, [isAudioPlaying]);
-
-  useEffect(() => {
     // play audio on mount
     if (userPrefersAutoplay && !isAudioPlaying) {
       console.log("autoplaying audio");
