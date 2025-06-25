@@ -1,5 +1,6 @@
 "use client";
 
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { closePip } from "@/lib/close-pip";
 import { formatDuration } from "@/lib/format-duration";
 import { useState, useEffect, useRef } from "react";
@@ -7,7 +8,6 @@ import screenfull from "screenfull";
 import { useLocalStorage } from "usehooks-ts";
 
 export default function Home() {
-  const [isMobile, setIsMobile] = useState(false);
   const isFsRef = useRef(false);
   const [isFs, setIsFs] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -23,18 +23,7 @@ export default function Home() {
     0
   );
 
-  // Check if device is mobile
-  useEffect(() => {
-    const checkMobile = () => {
-      const userAgent =
-        navigator.userAgent || navigator.vendor || (window as any).opera;
-      const isIOS = /iPad|iPhone|iPod/.test(userAgent);
-      const isAndroid = /Android/.test(userAgent);
-      setIsMobile(isIOS || isAndroid);
-    };
-
-    checkMobile();
-  }, []);
+  const isMobile = useIsMobile();
 
   // Enter fullscreen
   const startFocus = async () => {
@@ -170,7 +159,7 @@ export default function Home() {
   }, []);
 
   return (
-    <div className="relative w-full h-screen min-h-screen bg-[#2b4927]">
+    <div className="relative w-full h-screen min-h-screen bg-[#2b4927] overflow-hidden">
       <video
         ref={videoRef}
         src="/media/loop1.mp4" /* file lives in /public/videos/   */
@@ -192,10 +181,6 @@ export default function Home() {
           />
         </div>
       )}
-
-      <div className="absolute top-2 right-2 text-white text-sm">
-        {isFs ? "Fullscreen" : "Window"}
-      </div>
 
       {/* Hidden audio element for background music */}
       {/* <audio
