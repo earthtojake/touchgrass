@@ -4,11 +4,12 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { closePip } from "@/lib/close-pip";
 import { formatDuration } from "@/lib/format-duration";
 import AudioPlayer from "@/components/AudioPlayer";
+import VideoBackground from "@/components/VideoBackground";
+import FocusPage from "@/components/FocusPage";
 import { useState, useEffect, useRef } from "react";
 import screenfull from "screenfull";
 import { useLocalStorage } from "usehooks-ts";
 import Image from "next/image";
-import VideoBackground from "@/components/VideoBackground";
 
 export default function Home() {
   const isFocusRef = useRef(false);
@@ -233,15 +234,7 @@ export default function Home() {
     <div className="relative w-full h-screen min-h-screen bg-[#2b4927] overflow-hidden">
       {isFocus ? (
         // Focus mode screen
-        <div className="w-full h-full bg-black flex items-center justify-center">
-          <div className="text-gray-800 font-semibold text-center flex flex-col items-center gap-y-4">
-            <span className="text-2xl md:text-4xl">touched grass for</span>
-            <span className="text-5xl md:text-8xl">
-              {formatDuration(currentFocusSeconds, currentFocusSeconds >= 60)}
-            </span>
-            <span>do not exit this tab or lock your device</span>
-          </div>
-        </div>
+        <FocusPage currentFocusSeconds={currentFocusSeconds} />
       ) : (
         // Normal content
         <>
@@ -256,7 +249,7 @@ export default function Home() {
           </button>
 
           {/* Focus Duration Display */}
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg z-10 text-sm space-y-1">
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white p-4 rounded-lg z-10 space-y-2">
             <div className="flex items-center justify-between w-full gap-x-8">
               <span className="font-bold">Last&nbsp;</span>
               <span>{formatDuration(lastFocusDuration)}</span>
