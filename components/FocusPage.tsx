@@ -22,14 +22,14 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
       {isMobile && <FocusCanvas containerRef={containerRef} />}
 
       {/* Text with black background for visibility */}
-      <div className="text-gray-800 font-semibold text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10">
-        <p className="text-2xl md:text-4xl bg-black rounded-sm px-2">
+      <div className="text-gray-500 font-semibold text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10 pointer-events-none">
+        <p className="text-2xl md:text-4xl rounded-sm px-2">
           touched grass for
         </p>
-        <p className="text-5xl md:text-8xl bg-black rounded-sm px-2">
+        <p className="text-5xl md:text-8xl rounded-sm px-2">
           {formatDuration(currentFocusSeconds, currentFocusSeconds >= 60)}
         </p>
-        <p className="bg-black rounded-sm px-2">
+        <p className="rounded-sm px-2">
           do not exit this tab or lock your device
         </p>
       </div>

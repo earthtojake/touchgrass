@@ -21,6 +21,7 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
   const [isDrawing, setIsDrawing] = useState(false);
   const [lastX, setLastX] = useState(0);
   const [lastY, setLastY] = useState(0);
+  const hasMovedRef = useRef(false);
 
   // Create a new canvas for drawing
   const createNewCanvas = (): CanvasLine => {
@@ -37,6 +38,7 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
 
     // Set drawing style
     ctx.strokeStyle = "#111827"; // Very dark gray, almost black
+    ctx.fillStyle = "#111827"; // Same color for dots
     ctx.lineWidth = 46; // Much thicker, like a fingertip
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -64,7 +66,7 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
             const age = now - line.finishedAt;
 
             // Start fading after 20 seconds from when drawing finished
-            if (age >= 20000 && !line.isFading) {
+            if (age >= 10000 && !line.isFading) {
               line.isFading = true;
               line.canvas.style.transition = "opacity 5s ease-out";
               line.canvas.style.opacity = "0";
@@ -101,7 +103,8 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
 
           // Re-apply drawing style after resize
           line.ctx.strokeStyle = "#111827";
-          line.ctx.lineWidth = 30;
+          line.ctx.fillStyle = "#111827";
+          line.ctx.lineWidth = 46;
           line.ctx.lineCap = "round";
           line.ctx.lineJoin = "round";
 
@@ -139,9 +142,13 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
     const clientX = "touches" in e ? e.touches[0].clientX : e.clientX;
     const clientY = "touches" in e ? e.touches[0].clientY : e.clientY;
 
-    setLastX(clientX - rect.left);
-    setLastY(clientY - rect.top);
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
+
+    setLastX(x);
+    setLastY(y);
     setIsDrawing(true);
+    hasMovedRef.current = false; // Reset movement flag
   };
 
   const draw = (e: React.TouchEvent | React.MouseEvent) => {
@@ -161,6 +168,10 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
     const currentX = clientX - rect.left;
     const currentY = clientY - rect.top;
 
+    // Mark that we've moved
+    hasMovedRef.current = true;
+
+    // Draw line from last position to current position
     currentLine.ctx.beginPath();
     currentLine.ctx.moveTo(lastX, lastY);
     currentLine.ctx.lineTo(currentX, currentY);
@@ -171,6 +182,19 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
   };
 
   const stopDrawing = () => {
+    // If it hasn't moved, draw a dot
+    if (!hasMovedRef.current && currentLine) {
+      currentLine.ctx.beginPath();
+      currentLine.ctx.arc(
+        lastX,
+        lastY,
+        currentLine.ctx.lineWidth / 2,
+        0,
+        2 * Math.PI
+      );
+      currentLine.ctx.fill();
+    }
+
     setIsDrawing(false);
 
     // Mark the current line as finished
