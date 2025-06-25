@@ -182,7 +182,7 @@ export default function Home() {
     }
 
     // Listen for exit focus events
-    ["pagehide", "pointerup", "pointerleave", "keydown", "mousewheel"].forEach(
+    ["pagehide", "mouseup", "mouseleave", "keydown", "mousewheel"].forEach(
       (event) => {
         window.addEventListener(event, handleExitFocus);
       }
@@ -205,15 +205,11 @@ export default function Home() {
         timerIntervalRef.current = null;
       }
 
-      [
-        "pagehide",
-        "pointerup",
-        "pointerleave",
-        "keydown",
-        "mousewheel",
-      ].forEach((event) => {
-        window.removeEventListener(event, handleExitFocus);
-      });
+      ["pagehide", "mouseup", "mouseleave", "keydown", "mousewheel"].forEach(
+        (event) => {
+          window.removeEventListener(event, handleExitFocus);
+        }
+      );
 
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
