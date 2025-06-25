@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Jersey_15 } from "next/font/google";
 import "./globals.css";
 
-const jersey15 = Jersey_15({ weight: "400" });
+const jersey15 = Jersey_15({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "touchsomegrass.xyz",
