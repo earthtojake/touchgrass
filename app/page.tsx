@@ -1,15 +1,16 @@
 "use client";
 
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useFocusStats } from "@/hooks/useFocusStats";
 import { closePip } from "@/lib/close-pip";
 import { formatDuration } from "@/lib/format-duration";
+import { ensureAnonymousAuth } from "@/lib/supabase/ensure-anonymous-auth";
 import AudioPlayer from "@/components/AudioPlayer";
 import VideoBackground from "@/components/VideoBackground";
 import FocusPage from "@/components/FocusPage";
 import { useState, useEffect, useRef } from "react";
 import screenfull from "screenfull";
-import { useLocalStorage } from "usehooks-ts";
-import Image from "next/image";
+import { storeFocusSession } from "@/lib/supabase/store-focus-session";
 
 export default function Home() {
   const isFocusRef = useRef(false);
@@ -19,15 +20,7 @@ export default function Home() {
   const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  const [totalFocusDuration, setTotalFocusDuration] = useLocalStorage(
-    "touchgrass-total-focus",
-    0
-  );
-  const [lastFocusDuration, setLastFocusDuration] = useState(0);
-  const [longestFocusDuration, setLongestFocusDuration] = useLocalStorage(
-    "touchgrass-longest-focus",
-    0
-  );
+  const { stats, loading, error, setStats } = useFocusStats();
 
   // Enter fullscreen
   const startFocus = async () => {
@@ -46,31 +39,6 @@ export default function Home() {
         // do not allow focus mode to start if wakelock not enabled
         return;
       }
-    }
-
-    // iOS Safari navigation hiding
-    if (
-      navigator.userAgent.includes("iPhone") ||
-      navigator.userAgent.includes("iPad")
-    ) {
-      // Hide navigation bar on iOS Safari
-      if (document.documentElement.requestFullscreen) {
-        try {
-          await document.documentElement.requestFullscreen();
-        } catch (err) {
-          console.log(
-            "iOS fullscreen request failed, continuing with normal flow"
-          );
-        }
-      }
-
-      // Add CSS to hide navigation elements
-      document.body.style.position = "fixed";
-      document.body.style.top = "0";
-      document.body.style.left = "0";
-      document.body.style.width = "100%";
-      document.body.style.height = "100%";
-      document.body.style.overflow = "hidden";
     }
 
     // make video element fullscreen
@@ -133,39 +101,24 @@ export default function Home() {
           }
         }
 
-        // Restore iOS Safari navigation
-        if (
-          navigator.userAgent.includes("iPhone") ||
-          navigator.userAgent.includes("iPad")
-        ) {
-          // Exit fullscreen if active
-          if (document.fullscreenElement) {
-            try {
-              await document.exitFullscreen();
-            } catch (err) {
-              console.log("iOS fullscreen exit failed");
-            }
-          }
-
-          // Restore normal body styles
-          document.body.style.position = "";
-          document.body.style.top = "";
-          document.body.style.left = "";
-          document.body.style.width = "";
-          document.body.style.height = "";
-          document.body.style.overflow = "";
-        }
-
         // Calculate duration in minutes and add to focus-duration
         if (fullscreenStartTimeRef.current) {
           const durationMs = Date.now() - fullscreenStartTimeRef.current;
           const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
-          setLastFocusDuration(durationSecs);
-          setTotalFocusDuration((totalSecs) => totalSecs + durationSecs);
-          setLongestFocusDuration((longestSecs) =>
-            Math.max(longestSecs, durationSecs)
-          );
           fullscreenStartTimeRef.current = null;
+
+          // optimistically update stats
+          setStats((stats) => ({
+            totalDuration: stats.totalDuration + durationSecs,
+            lastDuration: durationSecs,
+            longestDuration: Math.max(stats.longestDuration, durationSecs),
+          }));
+
+          // sign in if not already signed in
+          await ensureAnonymousAuth();
+
+          // store stats in db
+          await storeFocusSession(durationSecs);
         }
       }
     };
@@ -250,18 +203,28 @@ export default function Home() {
 
           {/* Focus Duration Display */}
           <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white p-4 rounded-lg z-10 space-y-2">
-            <div className="flex items-center justify-between w-full gap-x-8">
-              <span className="font-bold">Last&nbsp;</span>
-              <span>{formatDuration(lastFocusDuration)}</span>
-            </div>
-            <div className="flex items-center justify-between w-full gap-x-8">
-              <span className="font-bold">Longest&nbsp;</span>
-              <span>{formatDuration(longestFocusDuration)}</span>
-            </div>
-            <div className="flex items-center justify-between w-full gap-x-8">
-              <span className="font-bold">Total&nbsp;</span>
-              <span>{formatDuration(totalFocusDuration)}</span>
-            </div>
+            {loading ? (
+              <div className="text-center">Loading stats...</div>
+            ) : error ? (
+              <div className="text-center text-red-400">
+                Error loading stats
+              </div>
+            ) : (
+              <>
+                <div className="flex items-center justify-between w-full gap-x-8">
+                  <span className="font-bold">Last&nbsp;</span>
+                  <span>{formatDuration(stats.lastDuration)}</span>
+                </div>
+                <div className="flex items-center justify-between w-full gap-x-8">
+                  <span className="font-bold">Longest&nbsp;</span>
+                  <span>{formatDuration(stats.longestDuration)}</span>
+                </div>
+                <div className="flex items-center justify-between w-full gap-x-8">
+                  <span className="font-bold">Total&nbsp;</span>
+                  <span>{formatDuration(stats.totalDuration)}</span>
+                </div>
+              </>
+            )}
           </div>
         </>
       )}

@@ -37,8 +37,8 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
     }
 
     // Set drawing style
-    ctx.strokeStyle = "#111827"; // Very dark gray, almost black
-    ctx.fillStyle = "#111827"; // Same color for dots
+    ctx.strokeStyle = "#1f2937"; // text-gray-800 equivalent
+    ctx.fillStyle = "#1f2937"; // text-gray-800 equivalent
     ctx.lineWidth = 46; // Much thicker, like a fingertip
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
@@ -102,8 +102,8 @@ export default function FocusCanvas({ containerRef }: FocusCanvasProps) {
           line.canvas.height = rect.height;
 
           // Re-apply drawing style after resize
-          line.ctx.strokeStyle = "#111827";
-          line.ctx.fillStyle = "#111827";
+          line.ctx.strokeStyle = "#1f2937";
+          line.ctx.fillStyle = "#1f2937";
           line.ctx.lineWidth = 46;
           line.ctx.lineCap = "round";
           line.ctx.lineJoin = "round";
