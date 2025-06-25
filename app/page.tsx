@@ -160,6 +160,7 @@ export default function Home() {
       <video
         ref={videoRef}
         src="/media/loop1.mp4" /* file lives in /public/videos/   */
+        poster="/media/preview1.png"
         autoPlay
         loop /* …and repeat forever            */
         muted
