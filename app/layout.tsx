@@ -8,14 +8,47 @@ import { RootProvider } from "@/providers/RootProvider";
 const jersey15 = Jersey_15({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "touchsomegrass.xyz",
-  description: "touch some grass",
+  title: "touchgrass.fm",
+  description: "touch grass",
   viewport:
     "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
+  manifest: "/manifest.json",
+  themeColor: "#000000",
+  colorScheme: "dark",
+  icons: {
+    icon: [
+      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
+      { url: "/icon0.svg", type: "image/svg+xml" },
+      { url: "/icon1.png", sizes: "32x32", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
+    shortcut: "/apple-icon.png",
+  },
   other: {
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
+    "apple-mobile-web-app-title": "Touch Grass",
     "mobile-web-app-capable": "yes",
+    "application-name": "Touch Grass",
+    "msapplication-TileColor": "#000000",
+    "msapplication-config": "/browserconfig.xml",
+  },
+  // Additional metadata options
+  keywords: ["focus", "productivity", "meditation"],
+  authors: [{ name: "Your Name" }],
+  generator: "Next.js",
+  referrer: "origin-when-cross-origin",
+  robots: "index, follow",
+  openGraph: {
+    title: "Touch Grass",
+    description: "touch grass",
+    images: ["/preview1.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Touch Grass",
+    description: "touch grass",
+    images: ["/preview1.png"],
   },
 };
 
