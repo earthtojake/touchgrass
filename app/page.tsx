@@ -107,10 +107,10 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    // if (durationSecs < 60) {
-    //   // ignore sessions less than 60 seconds
-    //   return;
-    // }
+    if (durationSecs < 60) {
+      // ignore sessions less than 60 seconds
+      return;
+    }
 
     // optimistically update stats
     update({
