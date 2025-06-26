@@ -9,7 +9,7 @@ const jersey15 = Jersey_15({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "touchgrass.fm",
-  description: "touch grass",
+  description: "touchgrass.fm",
   viewport:
     "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
   manifest: "/manifest.json",
@@ -27,9 +27,9 @@ export const metadata: Metadata = {
   other: {
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
-    "apple-mobile-web-app-title": "Touch Grass",
+    "apple-mobile-web-app-title": "touchgrass.fm",
     "mobile-web-app-capable": "yes",
-    "application-name": "Touch Grass",
+    "application-name": "touchgrass.fm",
     "msapplication-TileColor": "#000000",
     "msapplication-config": "/browserconfig.xml",
   },
@@ -40,14 +40,14 @@ export const metadata: Metadata = {
   referrer: "origin-when-cross-origin",
   robots: "index, follow",
   openGraph: {
-    title: "Touch Grass",
-    description: "touch grass",
+    title: "touchgrass.fm",
+    description: "touchgrass.fm",
     images: ["/preview1.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Touch Grass",
-    description: "touch grass",
+    title: "touchgrass.fm",
+    description: "touchgrass.fm",
     images: ["/preview1.png"],
   },
 };
@@ -63,6 +63,7 @@ export default function RootLayout({
         name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
       />
+      <meta name="apple-mobile-web-app-title" content="touchgrass.fm" />
       <body className={`${jersey15.className} antialiased`}>
         <RootProvider>{children}</RootProvider>
       </body>
