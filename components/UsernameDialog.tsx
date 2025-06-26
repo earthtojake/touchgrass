@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useUser } from "@/hooks/useUser";
 import { setUsername } from "@/lib/supabase/set-username";
+import { validateUsername } from "@/lib/validate-username";
 
 interface UsernameDialogProps {
   isOpen: boolean;
@@ -50,6 +51,14 @@ export default function UsernameDialog({
         const hadUsername = !!(user && user.username);
 
         const tidyUsername = username.trim();
+
+        const validateResult = validateUsername(tidyUsername);
+
+        if (!validateResult.isValid) {
+          setError(validateResult.error || "Invalid username");
+          return;
+        }
+
         await setUsername(tidyUsername);
         update({ username: tidyUsername });
 

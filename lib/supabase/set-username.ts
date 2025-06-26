@@ -1,5 +1,6 @@
 "use server";
 
+import { validateUsername } from "../validate-username";
 import { getUserDb } from "./get-user-db";
 import { createServerClient } from "./server";
 
@@ -27,6 +28,12 @@ export async function setUsername(username: string) {
   }
 
   const trimmedUsername = username.trim();
+
+  const validateResult = validateUsername(trimmedUsername);
+
+  if (!validateResult.isValid) {
+    throw new Error(validateResult.error || "Invalid username");
+  }
 
   // Use admin client for database operations
   const { data, error } = await getUserDb()
