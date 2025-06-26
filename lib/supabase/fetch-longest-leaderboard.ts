@@ -2,15 +2,15 @@
 
 import { getFocusSessionsDb } from "./get-focus-sessions-db";
 
-export interface LeaderboardEntry {
+export interface LongestLeaderboardEntry {
   userId: string;
   username: string;
-  longestSessionDuration: number;
+  duration: number;
 }
 
-export async function getLeaderboard(
-  limit: number = 10
-): Promise<LeaderboardEntry[]> {
+export async function fetchLongestLeaderboard(
+  limit: number = 50
+): Promise<LongestLeaderboardEntry[]> {
   try {
     // Query to get users with non-null usernames and their longest session duration
     const { data: leaderboardData, error } = await getFocusSessionsDb()
@@ -36,14 +36,14 @@ export async function getLeaderboard(
     }
 
     // Transform the data to match the expected format
-    const leaderboard: LeaderboardEntry[] = leaderboardData
+    const leaderboard: LongestLeaderboardEntry[] = leaderboardData
       .filter((session) => session.users !== null) // Filter out sessions without users
       .map((session) => ({
         userId: session.users!.user_id,
         username: session.users!.username!,
-        longestSessionDuration: session.duration,
+        duration: session.duration,
       }))
-      .sort((a, b) => b.longestSessionDuration - a.longestSessionDuration)
+      .sort((a, b) => b.duration - a.duration)
       .slice(0, limit);
 
     return leaderboard;

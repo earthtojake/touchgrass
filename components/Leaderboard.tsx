@@ -1,8 +1,12 @@
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { formatDuration } from "@/lib/format-duration";
 
-export function Leaderboard() {
-  const { leaderboard, isLoading, error } = useLeaderboard(5); // Get top 5
+type Props = {
+  type: "longest" | "total";
+};
+
+export function Leaderboard({ type }: Props) {
+  const { leaderboard, isLoading, error } = useLeaderboard(type, 50); // Get top 50
 
   if (isLoading) return <div className="py-2 px-4">Loading...</div>;
   if (error) return <div className="py-2 px-4">Error: {error.message}</div>;
@@ -13,7 +17,9 @@ export function Leaderboard() {
         <thead>
           <tr className="border-b border-gray-600">
             <th className="text-left py-2 px-4 font-semibold">Rank</th>
-            <th className="text-right py-2 px-4 font-semibold">Total Time</th>
+            <th className="text-right py-2 px-4 font-semibold">
+              {type === "total" ? "Total Time" : "Longest Session"}
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -23,7 +29,7 @@ export function Leaderboard() {
                 #{index + 1} {entry.username}
               </td>
               <td className="py-2 px-4 text-right">
-                {formatDuration(entry.longestSessionDuration)}
+                {formatDuration(entry.duration)}
               </td>
             </tr>
           ))}

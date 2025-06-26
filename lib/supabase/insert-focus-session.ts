@@ -67,7 +67,7 @@ export async function insertFocusSession(durationSeconds: number) {
       user_id: user.id,
       last_session: focusSessionData.id,
       longest_session: focusSessionData.id,
-      total_duration: focusSessionData.id,
+      total_duration: focusSessionData.duration,
       updated_at: new Date().toISOString(),
       created_at: new Date().toISOString(),
     });
