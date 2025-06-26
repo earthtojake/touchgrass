@@ -1,0 +1,2 @@
+export const MIN_SESSION_DURATION_SECONDS = 60;
+export const MIN_SESSION_GAP_SECONDS = 50;

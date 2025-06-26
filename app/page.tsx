@@ -8,6 +8,7 @@ import AudioPlayer from "@/components/AudioPlayer";
 import FocusPage from "@/components/FocusPage";
 import UsernameDialog from "@/components/UsernameDialog";
 import VideoBackground from "@/components/VideoBackground";
+import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
@@ -107,7 +108,7 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    if (durationSecs < 60) {
+    if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
       // ignore sessions less than 60 seconds
       return;
     }
