@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import screenfull from "screenfull";
 
@@ -21,6 +22,7 @@ export default function Home() {
   const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
   const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
+  const router = useRouter();
 
   const { user, isAuthenticated, isLoading, error, update } = useUser();
 
@@ -211,7 +213,7 @@ export default function Home() {
 
         <button
           onClick={startFocus}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg font-semibold"
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg"
         >
           Touch Grass
         </button>
@@ -240,15 +242,24 @@ export default function Home() {
           )}
         </div>
 
-        {/* Username Button - only show when authenticated and has focus time */}
-        {isAuthenticated && user && user.totalDuration > 0 && (
+        {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
+
+        <div className="absolute bottom-8 flex gap-2 z-10 justify-center w-full">
+          {isAuthenticated && user && user.totalDuration > 0 && (
+            <button
+              onClick={() => setIsUsernameDialogOpen(true)}
+              className="bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg"
+            >
+              {user.username ? user.username : "Join Leaderboard"}
+            </button>
+          )}
           <button
-            onClick={() => setIsUsernameDialogOpen(true)}
-            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-sm font-medium"
+            onClick={() => router.push("/leaderboard")}
+            className="bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg"
           >
-            {user.username ? user.username : "Join Leaderboard"}
+            View Leaderboard
           </button>
-        )}
+        </div>
       </div>
 
       {/* Username Dialog */}
