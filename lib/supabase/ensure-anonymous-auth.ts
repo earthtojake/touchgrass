@@ -23,6 +23,5 @@ export const ensureAnonymousAuth = async () => {
     throw new Error("Missing session");
   }
 
-  console.log("user is authenticated", session);
   return session;
 };

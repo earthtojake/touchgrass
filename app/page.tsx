@@ -1,16 +1,17 @@
 "use client";
 
+import { useCallback, useEffect, useRef, useState } from "react";
+import screenfull from "screenfull";
+
+import AudioPlayer from "@/components/AudioPlayer";
+import FocusPage from "@/components/FocusPage";
+import UsernameDialog from "@/components/UsernameDialog";
+import VideoBackground from "@/components/VideoBackground";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { useFocusStats } from "@/hooks/useFocusStats";
-import { closePip } from "@/lib/close-pip";
+import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
 import { ensureAnonymousAuth } from "@/lib/supabase/ensure-anonymous-auth";
-import AudioPlayer from "@/components/AudioPlayer";
-import VideoBackground from "@/components/VideoBackground";
-import FocusPage from "@/components/FocusPage";
-import { useState, useEffect, useRef } from "react";
-import screenfull from "screenfull";
-import { storeFocusSession } from "@/lib/supabase/store-focus-session";
+import { insertFocusSession } from "@/lib/supabase/insert-focus-session";
 
 export default function Home() {
   const isFocusRef = useRef(false);
@@ -19,12 +20,12 @@ export default function Home() {
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
 
-  const { stats, loading, error, setStats } = useFocusStats();
+  const { user, isAuthenticated, isLoading, error, update } = useUser();
 
-  // Enter fullscreen
-  const startFocus = async () => {
-    console.log("enter focus");
+  const startFocus = useCallback(async () => {
+    console.log("start focus");
 
     // Enable wake lock to prevent device sleep
     if ("wakeLock" in navigator) {
@@ -69,7 +70,60 @@ export default function Home() {
         return newSeconds;
       });
     }, 1000); // 1 second = 1000 milliseconds
-  };
+  }, []);
+
+  const endFocus = useCallback(async () => {
+    console.log("end focus");
+
+    if (!user) {
+      throw new Error("Not ready to end focus");
+    }
+
+    // Clear the timer interval
+    if (timerIntervalRef.current) {
+      clearInterval(timerIntervalRef.current);
+      timerIntervalRef.current = null;
+    }
+
+    // Release wake lock
+    if (wakeLockRef.current) {
+      try {
+        await wakeLockRef.current.release();
+        wakeLockRef.current = null;
+        console.log("Wake Lock released");
+      } catch (err) {
+        console.error("Error releasing Wake Lock:", err);
+      }
+    }
+
+    if (!fullscreenStartTimeRef.current) {
+      throw new Error("No timer reference");
+    }
+
+    // Calculate duration in minutes and add to focus-duration
+    const durationMs = Date.now() - fullscreenStartTimeRef.current;
+    const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
+    fullscreenStartTimeRef.current = null;
+
+    // if (durationSecs < 60) {
+    //   // ignore sessions less than 60 seconds
+    //   return;
+    // }
+
+    // optimistically update stats
+    update({
+      totalDuration: user.totalDuration + durationSecs,
+      lastDuration: durationSecs,
+      longestDuration: Math.max(user.longestDuration, durationSecs),
+    });
+
+    // sign in if not already signed in
+    await ensureAnonymousAuth();
+
+    // store stats in db
+    const session = await insertFocusSession(durationSecs);
+    console.log("inserted session", session);
+  }, [user, update]);
 
   const isMobile = useIsMobile();
 
@@ -82,49 +136,7 @@ export default function Home() {
       setIsFocus(isFocus);
 
       if (wasFocus && !isFocus) {
-        console.log("exited focus");
-
-        // Clear the timer interval
-        if (timerIntervalRef.current) {
-          clearInterval(timerIntervalRef.current);
-          timerIntervalRef.current = null;
-        }
-
-        // Release wake lock
-        if (wakeLockRef.current) {
-          try {
-            await wakeLockRef.current.release();
-            wakeLockRef.current = null;
-            console.log("Wake Lock released");
-          } catch (err) {
-            console.error("Error releasing Wake Lock:", err);
-          }
-        }
-
-        // Calculate duration in minutes and add to focus-duration
-        if (fullscreenStartTimeRef.current) {
-          const durationMs = Date.now() - fullscreenStartTimeRef.current;
-          const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
-          fullscreenStartTimeRef.current = null;
-
-          if (durationSecs < 60) {
-            // ignore sessions less than 60 seconds
-            return;
-          }
-
-          // optimistically update stats
-          setStats((stats) => ({
-            totalDuration: stats.totalDuration + durationSecs,
-            lastDuration: durationSecs,
-            longestDuration: Math.max(stats.longestDuration, durationSecs),
-          }));
-
-          // sign in if not already signed in
-          await ensureAnonymousAuth();
-
-          // store stats in db
-          await storeFocusSession(durationSecs);
-        }
+        await endFocus();
       }
     };
 
@@ -186,53 +198,68 @@ export default function Home() {
 
       document.removeEventListener("visibilitychange", handleVisibilityChange);
     };
-  }, [isMobile]);
+  }, [isMobile, endFocus]);
 
-  return (
-    <div className="relative w-full h-screen min-h-screen bg-[#2b4927] overflow-hidden">
-      {isFocus ? (
-        // Focus mode screen
-        <FocusPage currentFocusSeconds={currentFocusSeconds} />
-      ) : (
-        // Normal content
-        <>
-          <VideoBackground />
-          <AudioPlayer />
+  return isFocus ? (
+    // Focus mode screen
+    <FocusPage currentFocusSeconds={currentFocusSeconds} />
+  ) : (
+    <>
+      <VideoBackground />
+      <div className="relative w-full h-screen min-h-screen z-10">
+        <AudioPlayer />
 
-          <button
-            onClick={startFocus}
-            className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-lg font-semibold"
-          >
-            Touch Grass
-          </button>
+        <button
+          onClick={startFocus}
+          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg font-semibold"
+        >
+          Touch Grass
+        </button>
 
-          {/* Focus Duration Display */}
-          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white p-4 rounded-lg z-10 space-y-2">
-            {loading ? (
-              <div className="text-center">Loading stats...</div>
-            ) : error ? (
-              <div className="text-center text-red-400">
-                Error loading stats
+        {/* Focus Duration Display */}
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 bg-black bg-opacity-50 text-white p-4 rounded-lg space-y-2">
+          {isLoading ? (
+            <div className="text-center">Loading stats...</div>
+          ) : error || !user ? (
+            <div className="text-center text-red-400">Error loading stats</div>
+          ) : (
+            <>
+              <div className="flex items-center justify-between w-full gap-x-8">
+                <span className="font-bold">Last&nbsp;</span>
+                <span>{formatDuration(user.lastDuration)}</span>
               </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between w-full gap-x-8">
-                  <span className="font-bold">Last&nbsp;</span>
-                  <span>{formatDuration(stats.lastDuration)}</span>
-                </div>
-                <div className="flex items-center justify-between w-full gap-x-8">
-                  <span className="font-bold">Longest&nbsp;</span>
-                  <span>{formatDuration(stats.longestDuration)}</span>
-                </div>
-                <div className="flex items-center justify-between w-full gap-x-8">
-                  <span className="font-bold">Total&nbsp;</span>
-                  <span>{formatDuration(stats.totalDuration)}</span>
-                </div>
-              </>
-            )}
-          </div>
-        </>
-      )}
-    </div>
+              <div className="flex items-center justify-between w-full gap-x-8">
+                <span className="font-bold">Longest&nbsp;</span>
+                <span>{formatDuration(user.longestDuration)}</span>
+              </div>
+              <div className="flex items-center justify-between w-full gap-x-8">
+                <span className="font-bold">Total&nbsp;</span>
+                <span>{formatDuration(user.totalDuration)}</span>
+              </div>
+            </>
+          )}
+        </div>
+
+        {/* Username Button - only show when authenticated and has focus time */}
+        {isAuthenticated && user && user.totalDuration > 0 && (
+          <button
+            onClick={() => setIsUsernameDialogOpen(true)}
+            className="absolute bottom-8 left-1/2 transform -translate-x-1/2 bg-black bg-opacity-50 text-white px-4 py-2 rounded-lg hover:bg-opacity-70 transition-all duration-200 z-10 text-sm font-medium"
+          >
+            {user.username ? user.username : "Join Leaderboard"}
+          </button>
+        )}
+      </div>
+
+      {/* Username Dialog */}
+      <UsernameDialog
+        isOpen={isUsernameDialogOpen}
+        onClose={() => setIsUsernameDialogOpen(false)}
+        onSuccess={() => {
+          // You can add any success handling here if needed
+          console.log("Username set successfully");
+        }}
+      />
+    </>
   );
 }

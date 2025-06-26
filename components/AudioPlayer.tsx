@@ -1,7 +1,7 @@
 "use client";
 
 import { Volume2, VolumeX } from "lucide-react";
-import { useState, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
 export default function AudioPlayer() {
@@ -15,7 +15,7 @@ export default function AudioPlayer() {
   );
 
   // Audio control functions
-  const playAudio = () => {
+  const playAudio = useCallback(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -29,7 +29,7 @@ export default function AudioPlayer() {
         console.log("Audio play failed:", error);
         setUserPrefersAutoplay(false);
       });
-  };
+  }, [setUserPrefersAutoplay]);
 
   const pauseAudio = () => {
     const audio = audioRef.current;
@@ -54,7 +54,7 @@ export default function AudioPlayer() {
       console.log("autoplaying audio");
       playAudio();
     }
-  }, [userPrefersAutoplay]);
+  }, [userPrefersAutoplay, isAudioPlaying, playAudio]);
 
   // Check if autoplay worked and update state accordingly
   useEffect(() => {

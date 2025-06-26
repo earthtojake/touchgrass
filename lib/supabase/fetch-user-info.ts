@@ -1,0 +1,60 @@
+"use server";
+
+import { UserInfo } from "@/types/user.types";
+
+import { getUserDb } from "./get-user-db";
+import { createServerClient } from "./server";
+
+export async function fetchUserInfo(): Promise<UserInfo | null> {
+  const supabase = await createServerClient();
+
+  // Verify the user is authenticated by getting their session
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError) {
+    console.error("Auth error:", authError);
+    throw new Error("Authentication error");
+  }
+
+  if (!user) {
+    throw new Error("Not authenticated");
+  }
+
+  try {
+    // Get all focus sessions and username for the user in parallel
+    const userRowResult = await getUserDb()
+      .select(
+        `
+        *,
+        last_session_row:focus_sessions!users_last_session_fkey(*),
+        longest_session_row:focus_sessions!users_longest_session_fkey(*)
+      `
+      )
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    const { data: userRow, error: userError } = userRowResult;
+
+    if (userError) {
+      console.error("Error fetching user row:", userError);
+      throw new Error("Failed to fetch user row");
+    }
+
+    if (!userRow) {
+      return null;
+    }
+
+    return {
+      totalDuration: userRow.total_duration,
+      lastDuration: userRow.last_session_row.duration,
+      longestDuration: userRow.longest_session_row.duration,
+      username: userRow.username,
+    };
+  } catch (error) {
+    console.error("Error in getFocusStats:", error);
+    throw new Error("Failed to get focus statistics");
+  }
+}

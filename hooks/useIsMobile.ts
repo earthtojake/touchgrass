@@ -1,7 +1,7 @@
 "use client";
 
 // hooks/useIsMobile.ts
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 
 export function useIsMobile(breakpoint = 768) {
   // Default ‘false’ avoids hydration mismatch; we'll update after mount

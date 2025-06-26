@@ -1,8 +1,9 @@
 "use client";
 
-import { useIsMobile } from "@/hooks/useIsMobile";
 import Image from "next/image";
 import { useState } from "react";
+
+import { useIsMobile } from "@/hooks/useIsMobile";
 
 export default function VideoBackground() {
   const isMobile = useIsMobile();
@@ -17,7 +18,7 @@ export default function VideoBackground() {
             <Image
               src="/media/preview1.png"
               alt="background preview"
-              className="absolute inset-0 w-full h-full object-cover object-center"
+              className="fixed inset-0 top-0 h-full w-full object-cover object-center"
               width={1000}
               height={1000}
             />
@@ -27,7 +28,7 @@ export default function VideoBackground() {
           <Image
             src="/media/loop1.gif"
             alt="background loop"
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-300 ${
+            className={`fixed inset-0 top-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
               gifLoaded ? "opacity-100" : "opacity-0"
             }`}
             width={1000}
@@ -43,7 +44,7 @@ export default function VideoBackground() {
           loop
           muted
           preload="metadata"
-          className="absolute inset-0 w-full h-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden transition-all duration-300"
+          className="fixed inset-0 top-0 bottom-0 h-full w-full object-cover object-center [&::-webkit-media-controls]:!hidden [&::-webkit-media-controls-panel]:!hidden [&::-webkit-media-controls-play-button]:!hidden [&::-webkit-media-controls-start-playback-button]:!hidden transition-all duration-300"
           playsInline={false}
           controls={false}
         />
