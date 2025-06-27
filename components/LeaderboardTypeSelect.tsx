@@ -14,7 +14,7 @@ export function LeaderboardTypeSelect({
           onClick={() => onTypeChange("total")}
           className={`px-4 py-2 rounded-md transition-all duration-200 text-lg cursor-pointer select-non flex-1 ${
             type === "total"
-              ? "bg-white text-black shadow-sm"
+              ? "bg-white text-[#18320f] shadow-sm"
               : "text-white hover:text-gray-200"
           }`}
         >
@@ -24,7 +24,7 @@ export function LeaderboardTypeSelect({
           onClick={() => onTypeChange("longest")}
           className={`px-4 py-2 rounded-md transition-all duration-200 text-lg cursor-pointer select-none flex-1 ${
             type === "longest"
-              ? "bg-white text-black shadow-sm"
+              ? "bg-white text-[#18320f] shadow-sm"
               : "text-white hover:text-gray-200"
           }`}
         >
