@@ -42,13 +42,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "touchgrass.fm",
     description: "Stop touching your phone. Start touching grass.",
-    images: ["/preview1.png"],
+    images: ["/media/preview1.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "touchgrass.fm",
     description: "Stop touching your phone. Start touching grass.",
-    images: ["/preview1.png"],
+    images: ["/media/preview1.png"],
   },
 };
 
