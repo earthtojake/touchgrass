@@ -17,12 +17,14 @@ export const metadata: Metadata = {
   colorScheme: "dark",
   icons: {
     icon: [
-      { url: "/apple-icon.png", sizes: "180x180", type: "image/png" },
-      { url: "/icon0.svg", type: "image/svg+xml" },
-      { url: "/icon1.png", sizes: "32x32", type: "image/png" },
+      { url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" },
+      { url: "/icon0.svg?v=2", type: "image/svg+xml" },
+      { url: "/icon1.png?v=2", sizes: "32x32", type: "image/png" },
     ],
-    apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }],
-    shortcut: "/apple-icon.png",
+    apple: [
+      { url: "/apple-icon.png?v=2", sizes: "180x180", type: "image/png" },
+    ],
+    shortcut: "/apple-icon.png?v=2",
   },
   other: {
     "apple-mobile-web-app-capable": "yes",
@@ -40,13 +42,13 @@ export const metadata: Metadata = {
   openGraph: {
     title: "touchgrass.fm",
     description: "Stop touching your phone. Start touching grass.",
-    images: ["/media/preview1.png"],
+    images: ["/media/preview1.png?v=2"],
   },
   twitter: {
     card: "summary_large_image",
     title: "touchgrass.fm",
     description: "Stop touching your phone. Start touching grass.",
-    images: ["/media/preview1.png"],
+    images: ["/media/preview1.png?v=2"],
   },
 };
 
