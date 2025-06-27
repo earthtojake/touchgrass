@@ -12,15 +12,15 @@ export default function VideoBackground() {
   return (
     <>
       {isMobile ? (
-        <>
+        <div className="fixed inset-0 top-0 h-full w-full overflow-x-auto overflow-y-hidden [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
           {/* Show preview image while GIF loads */}
           {!gifLoaded && (
             <Image
               src="/media/preview1.png"
               alt="background preview"
-              className="fixed inset-0 top-0 h-full w-full object-cover object-center"
-              width={1000}
-              height={1000}
+              className="h-full w-auto min-w-[150vw] object-cover object-center"
+              width={800}
+              height={450}
             />
           )}
 
@@ -28,14 +28,14 @@ export default function VideoBackground() {
           <Image
             src="/media/loop1.gif"
             alt="background loop"
-            className={`fixed inset-0 top-0 h-full w-full object-cover object-center transition-opacity duration-300 ${
+            className={`h-full w-auto min-w-[150vw] object-cover object-center transition-opacity duration-300 ${
               gifLoaded ? "opacity-100" : "opacity-0"
             }`}
-            width={1000}
-            height={1000}
+            width={800}
+            height={450}
             onLoad={() => setGifLoaded(true)}
           />
-        </>
+        </div>
       ) : (
         <video
           src="/media/loop1.mp4"

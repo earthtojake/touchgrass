@@ -7,7 +7,9 @@ import screenfull from "screenfull";
 
 import AudioPlayer from "@/components/AudioPlayer";
 import FocusPage from "@/components/FocusPage";
+import TitleText from "@/components/TitleText";
 import { Button } from "@/components/ui/button";
+import { ButtonPushable } from "@/components/ui/button-pushable";
 import UsernameDialog from "@/components/UsernameDialog";
 import VideoBackground from "@/components/VideoBackground";
 import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
@@ -211,64 +213,61 @@ export default function Home() {
   ) : (
     <>
       <VideoBackground />
-      <div className="relative w-full h-screen min-h-screen z-10">
-        <AudioPlayer />
+      <AudioPlayer />
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center gap-y-12 px-4 py-8">
+        {/* Title above the button */}
+        <TitleText />
 
-        <button
-          onClick={startFocus}
-          className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-50 text-white px-6 py-3 rounded-lg hover:bg-opacity-70 transition-all duration-200 text-lg"
-        >
-          Touch Grass
-        </button>
+        <ButtonPushable onClick={startFocus} className="text-4xl min-w-[360px]">
+          Start
+        </ButtonPushable>
 
         {/* Focus Duration Display */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 translate-y-16 w-full max-w-md mx-auto">
-          <div className="flex flex-col gap-4 px-4">
-            <div className="flex gap-4">
-              {/* Last Session */}
-              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
-                <span className="text-lg">Last Session</span>
-                <span className="text-2xl ">
-                  {isLoading
-                    ? "..."
-                    : error || !user
-                    ? "Error"
-                    : formatDuration(user.lastDuration)}
-                </span>
-              </div>
-              {/* Longest */}
-              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
-                <span className="text-lg">Longest Session</span>
-                <span className="text-2xl flex items-center gap-1">
-                  {isLoading ? (
-                    "..."
-                  ) : error || !user ? (
-                    "Error"
-                  ) : (
-                    <>
-                      <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
-                      {formatDuration(user.longestDuration)}
-                    </>
-                  )}
-                </span>
-              </div>
+        <div className="flex flex-col gap-4 min-w-[360px]">
+          <div className="flex gap-4">
+            {/* Last Session */}
+            <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
+              <span className="text-lg">Last Session</span>
+              <span className="text-2xl ">
+                {isLoading
+                  ? "..."
+                  : error || !user
+                  ? "Error"
+                  : formatDuration(user.lastDuration)}
+              </span>
             </div>
-            {/* Total (spans both columns) */}
-            <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white py-2 px-4 rounded-lg flex items-center justify-between col-span-2">
-              <span className="text-2xl">Total Time</span>
-              <span className="text-2xl flex items-center gap-2">
+            {/* Longest */}
+            <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
+              <span className="text-lg">Longest Session</span>
+              <span className="text-2xl flex items-center gap-1">
                 {isLoading ? (
                   "..."
                 ) : error || !user ? (
                   "Error"
                 ) : (
                   <>
-                    <MountainSnow className="w-5 h-5 text-gray-300" />
-                    {formatDuration(user.totalDuration)}
+                    <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
+                    {formatDuration(user.longestDuration)}
                   </>
                 )}
               </span>
             </div>
+          </div>
+          {/* Total (spans both columns) */}
+          <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white py-2 px-4 rounded-lg flex items-center justify-between col-span-2">
+            <span className="text-2xl">Total Time</span>
+            <span className="text-2xl flex items-center gap-2">
+              {isLoading ? (
+                "..."
+              ) : error || !user ? (
+                "Error"
+              ) : (
+                <>
+                  <MountainSnow className="w-5 h-5 text-gray-300" />
+                  {formatDuration(user.totalDuration)}
+                </>
+              )}
+            </span>
           </div>
         </div>
 
