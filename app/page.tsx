@@ -118,17 +118,17 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
-      // ignore sessions less than 60 seconds
-      return;
-    }
-
     // optimistically update stats
     update({
       totalDuration: user.totalDuration + durationSecs,
       lastDuration: durationSecs,
       longestDuration: Math.max(user.longestDuration, durationSecs),
     });
+
+    if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
+      // ignore sessions less than 60 seconds
+      return;
+    }
 
     // sign in if not already signed in
     await ensureAnonymousAuth();
@@ -220,9 +220,9 @@ export default function Home() {
     <>
       <VideoBackground />
       <AudioPlayer />
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center gap-y-12 px-4 py-8">
+      <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center gap-y-8 px-4 py-8">
         {/* Title above the button */}
-        <TitleText />
+        <TitleText className="mb-8" />
 
         <ButtonPushable onClick={startFocus} className="text-4xl min-w-[360px]">
           Start
@@ -239,7 +239,7 @@ export default function Home() {
                   ? "..."
                   : error || !user
                   ? "Error"
-                  : formatDuration(user.lastDuration)}
+                  : formatDuration(user.lastDuration, user.totalDuration > 0)}
               </span>
             </div>
             {/* Longest */}
@@ -253,7 +253,10 @@ export default function Home() {
                 ) : (
                   <>
                     <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
-                    {formatDuration(user.longestDuration)}
+                    {formatDuration(
+                      user.longestDuration,
+                      user.totalDuration > 0
+                    )}
                   </>
                 )}
               </span>
@@ -270,7 +273,7 @@ export default function Home() {
               ) : (
                 <>
                   <MountainSnow className="w-5 h-5 text-gray-300" />
-                  {formatDuration(user.totalDuration)}
+                  {formatDuration(user.totalDuration, user.totalDuration > 0)}
                 </>
               )}
             </span>
