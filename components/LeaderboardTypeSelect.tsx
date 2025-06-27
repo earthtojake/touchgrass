@@ -18,7 +18,7 @@ export function LeaderboardTypeSelect({
               : "text-white hover:text-gray-200"
           }`}
         >
-          Total Time
+          Total Grass Time
         </button>
         <button
           onClick={() => onTypeChange("longest")}

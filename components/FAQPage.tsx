@@ -14,54 +14,29 @@ interface FAQItem {
 
 const faqData: FAQItem[] = [
   {
-    question: "What is TouchGrass?",
+    question: "What is touchgrass.fm?",
     answer:
-      "TouchGrass is a focus timer app designed to help you stay productive and mindful. It tracks your focus sessions and encourages you to take breaks to 'touch grass' - get outside and connect with nature.",
+      "touchgrass.fm is a simple web app that encourages you to stay off your phone and be present. You can use it while you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
   },
   {
-    question: "How do I start a focus session?",
+    question: "How does it work?",
     answer:
-      "Simply click the 'Start' button on the home page. The timer will begin counting up, and you can focus on your work. When you're ready to take a break, click 'Stop' to end your session.",
+      "touchgrass.fm works by tracking intentional 'sessions' of time spent off your phone. To start a session, press the 'Start' button on the home page. A timer will begin counting up on the focus screen with a dark background. Your session ends when you navigate away from the focus screen by switching to another tab or app, indicating you were distracted or need to use your device again. Your focus session also ends when you lock your device.",
   },
   {
-    question: "What counts as a valid focus session?",
+    question: "When should I use it?",
     answer:
-      "Any session that lasts at least 25 seconds is considered valid and will be recorded in your statistics. This helps filter out accidental starts while still capturing meaningful focus time.",
+      "You should use touchgrass.fm when you want to be present, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're sleeping or away from your phone, since your device will remain active and unlocked during a session.",
   },
   {
-    question: "How is the leaderboard calculated?",
+    question: "Why does my device stay unlocked during a session?",
     answer:
-      "The leaderboard shows two types of rankings: 'Total Time' (cumulative focus time across all sessions) and 'Longest Session' (your single longest focus session). Only sessions of 25 seconds or longer are counted.",
+      "Your device needs to remain unlocked during a session so that we can accurately count the time you spend off your phone. We use a dark screen to minimize battery drain and disable touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
   },
   {
-    question: "Can I change my username?",
+    question: "What devices are supported?",
     answer:
-      "Yes! If you have at least one valid focus session, you can set or change your username by clicking the username button on the leaderboard page. This will display your name on the public leaderboard.",
-  },
-  {
-    question: "Is my data private?",
-    answer:
-      "Your focus session data is stored securely. Only your username (if you choose to set one) and your leaderboard statistics are publicly visible. Your personal session details remain private.",
-  },
-  {
-    question: "How do I view my statistics?",
-    answer:
-      "Your focus statistics are displayed on the home page: Last Session (your most recent focus time), Longest Session (your best single session), and Total Time (your cumulative focus time).",
-  },
-  {
-    question: "Can I use TouchGrass offline?",
-    answer:
-      "Yes! The focus timer works offline. However, you'll need an internet connection to sync your data and view the leaderboard.",
-  },
-  {
-    question: "What's the purpose of the audio player?",
-    answer:
-      "The audio player provides ambient background sounds to help you focus. You can toggle it on/off during your focus sessions to create a more conducive work environment.",
-  },
-  {
-    question: "How often should I take breaks?",
-    answer:
-      "While TouchGrass doesn't enforce specific break intervals, we recommend following the Pomodoro Technique: 25 minutes of focused work followed by a 5-minute break. Listen to your body and take breaks when you need them!",
+      "touchgrass.fm works on all devices that support web browsers, including desktop computers, laptops, tablets, and smartphones. It's a web app that runs in your browser, so you can use it on any device with a modern web browser.",
   },
 ];
 
@@ -136,9 +111,9 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
           ))}
         </div>
 
-        <div className="text-center text-sm text-gray-300 pt-4">
+        {/* <div className="text-center text-sm text-gray-300 pt-4">
           <p>Still have questions? Feel free to reach out to us!</p>
-        </div>
+        </div> */}
       </TranslucentCard>
     </div>
   );

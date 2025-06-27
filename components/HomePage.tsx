@@ -23,9 +23,9 @@ export default function HomePage({
   const { user, isLoading, error } = useUser();
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center px-4 py-8">
+    <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-16 overflow-y-auto">
       {/* Title above the button */}
-      <TitleText className="mb-16" />
+      <TitleText />
 
       {/* Focus Duration Display */}
       <div className="flex flex-col gap-4 min-w-[360px]">
@@ -69,7 +69,7 @@ export default function HomePage({
         </div>
         {/* Total (spans both columns) */}
         <TranslucentCard className="flex items-center justify-between w-full">
-          <span className="text-2xl">Total Time</span>
+          <span className="text-2xl">Total Grass Time</span>
           <span className="text-2xl flex items-center gap-2">
             {isLoading ? (
               "..."

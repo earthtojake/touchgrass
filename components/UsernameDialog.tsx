@@ -69,7 +69,7 @@ export default function UsernameDialog({
         setIsSubmitting(false);
       }
     },
-    [username, update, onSuccess, onClose, user]
+    [username, update, onSuccess, onClose]
   );
 
   const handleClose = () => {

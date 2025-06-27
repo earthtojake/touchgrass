@@ -38,7 +38,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
     <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
       <TranslucentCard
         isFullScreen={isMobile}
-        className="p-4 w-full md:max-w-[450px] h-full md:max-h-[600px] space-y-4 flex flex-col pb-8 backdrop-blur-md"
+        className="p-4 w-full md:max-w-[500px] h-full md:max-h-[700px] space-y-4 flex flex-col pb-8 backdrop-blur-md"
       >
         <div className="flex items-center justify-between">
           <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
@@ -63,8 +63,8 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
           </ButtonPushable>
         ) : (
           <p>
-            You can join the leaderboard when you have 1 minute of total grass
-            time.
+            You can join the leaderboard when you have more than 1 minute of
+            total grass time.
           </p>
         )}
 
