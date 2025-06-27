@@ -8,7 +8,6 @@ import { Leaderboard } from "@/components/Leaderboard";
 import { LeaderboardTypeSelect } from "@/components/LeaderboardTypeSelect";
 import TranslucentCard from "@/components/TranslucentCard";
 import { ButtonPushable } from "@/components/ui/button-pushable";
-import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useUser } from "@/hooks/useUser";
@@ -27,12 +26,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
 
   const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
 
-  const { user, isAuthenticated } = useUser();
-
-  const showUsernameButton =
-    isAuthenticated &&
-    !!user &&
-    user.totalDuration >= MIN_SESSION_DURATION_SECONDS;
+  const { user, isCreated } = useUser();
 
   return (
     <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
@@ -49,7 +43,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
           </ButtonPushable>
         </div>
 
-        {showUsernameButton ? (
+        {isCreated ? (
           <ButtonPushable
             onClick={() => setIsUsernameDialogOpen(true)}
             variant={user?.username ? "default" : "primary"}

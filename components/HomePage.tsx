@@ -4,7 +4,6 @@ import { BadgeQuestionMark, MountainSnow, Sprout, Trophy } from "lucide-react";
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
-import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
 
@@ -21,7 +20,7 @@ export default function HomePage({
   onOpenLeaderboard,
   onOpenFAQ,
 }: HomePageProps) {
-  const { user, isLoading, error } = useUser();
+  const { user, isCreated, isLoading, error } = useUser();
   // const { streak, isLoading: streakLoading, error: streakError } = useStreak();
 
   return (
@@ -79,7 +78,7 @@ export default function HomePage({
               "Error"
             ) : (
               <>
-                {user.totalDuration >= MIN_SESSION_DURATION_SECONDS && (
+                {isCreated && (
                   <MountainSnow className="w-5 h-5 text-white opacity-50" />
                 )}
                 {formatDuration(user.totalDuration, user.totalDuration > 0)}

@@ -19,6 +19,7 @@ import { UserInfo } from "@/types/user.types";
 interface UserContextType {
   user?: UserInfo | null;
   isAuthenticated: boolean;
+  isCreated: boolean;
   isLoading: boolean;
   error?: Error | null;
   update: (userInfoUpdates: Partial<UserInfo>) => void;
@@ -77,6 +78,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
     EMPTY_USER_INFO
   );
 
+  const isCreated = !!remoteUser;
+
   const user = !isLoading && !error ? remoteUser || localCopy : null;
 
   const update = useCallback(
@@ -104,8 +107,8 @@ export function UserProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ user, isAuthenticated, isLoading, error, update }),
-    [user, isAuthenticated, isLoading, error, update]
+    () => ({ user, isAuthenticated, isCreated, isLoading, error, update }),
+    [user, isAuthenticated, isCreated, isLoading, error, update]
   );
 
   return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
