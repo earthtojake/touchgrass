@@ -35,8 +35,6 @@ export const metadata: Metadata = {
   },
   // Additional metadata options
   keywords: ["focus", "productivity", "meditation"],
-  authors: [{ name: "Your Name" }],
-  generator: "Next.js",
   referrer: "origin-when-cross-origin",
   robots: "index, follow",
   openGraph: {

@@ -99,7 +99,6 @@ export default function HomePage({
               Help
             </div>
           </ButtonPushable>
-          {/* <AudioPlayerButton /> */}
         </div>
       </div>
     </div>
