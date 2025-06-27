@@ -31,7 +31,7 @@ const faqData: FAQItem[] = [
   {
     question: "Why does my device stay unlocked during a session?",
     answer:
-      "Your device needs to remain unlocked during a session so that we can accurately count the time you spend off your phone. The app uses the WakeLock API to keep your device awake and unlocked. The focus screen also uses a dark background to minimize battery drain and disables touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
+      "Your device needs to remain unlocked during a session so that the web app can accurately track the amount of time you spent off your phone. The web app uses the WakeLock API to keep your device awake and unlocked. The focus screen also uses a dark background to minimize battery drain and disables touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
   },
   {
     question: "What devices are supported?",
@@ -92,7 +92,7 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
     <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
       <TranslucentCard
         isFullScreen={isMobile}
-        className="p-4 w-full md:max-w-[600px] h-full md:max-h-[700px] space-y-4 flex flex-col pb-8 backdrop-blur-lg"
+        className="p-4 w-full md:max-w-[600px] h-full md:max-h-[700px] flex flex-col backdrop-blur-lg"
       >
         <div className="flex items-center justify-between">
           <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
@@ -103,15 +103,25 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
           </ButtonPushable>
         </div>
 
-        <div className="flex-grow overflow-y-auto space-y-2">
-          {faqData.map((item, index) => (
-            <FAQItem
-              key={index}
-              item={item}
-              isOpen={openItems.has(index)}
-              onToggle={() => toggleItem(index)}
-            />
-          ))}
+        <div
+          className="h-fit flex-grow overflow-y-auto"
+          style={{
+            maskImage:
+              "linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 24px), transparent 100%)",
+            WebkitMaskImage:
+              "linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 24px), transparent 100%)",
+          }}
+        >
+          <div className="space-y-2 py-6">
+            {faqData.map((item, index) => (
+              <FAQItem
+                key={index}
+                item={item}
+                isOpen={openItems.has(index)}
+                onToggle={() => toggleItem(index)}
+              />
+            ))}
+          </div>
         </div>
 
         {/* <div className="text-center text-sm text-gray-300 pt-4">
