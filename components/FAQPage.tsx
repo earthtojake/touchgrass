@@ -26,7 +26,7 @@ const faqData: FAQItem[] = [
   {
     question: "When should I use it?",
     answer:
-      "You should use touchgrass.fm when you want to be present, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're sleeping or away from your phone, since your device will remain active and unlocked during a session.",
+      "You should use touchgrass.fm when you want to be present, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're sleeping, since your device will remain active and unlocked during a session.",
   },
   {
     question: "Why does my device stay unlocked during a session?",

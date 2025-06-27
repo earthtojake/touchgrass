@@ -4,6 +4,7 @@ import { BadgeQuestionMark, MountainSnow, Sprout, Trophy } from "lucide-react";
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
+import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
 
@@ -21,6 +22,7 @@ export default function HomePage({
   onOpenFAQ,
 }: HomePageProps) {
   const { user, isLoading, error } = useUser();
+  // const { streak, isLoading: streakLoading, error: streakError } = useStreak();
 
   return (
     <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-16 overflow-y-auto">
@@ -77,12 +79,31 @@ export default function HomePage({
               "Error"
             ) : (
               <>
-                <MountainSnow className="w-5 h-5 text-gray-300" />
+                {user.totalDuration >= MIN_SESSION_DURATION_SECONDS && (
+                  <MountainSnow className="w-5 h-5 text-white opacity-50" />
+                )}
                 {formatDuration(user.totalDuration, user.totalDuration > 0)}
               </>
             )}
           </span>
         </TranslucentCard>
+
+        {/* Streak */}
+        {/* <TranslucentCard className="flex items-center justify-between w-full">
+          <span className="text-2xl">Streak</span>
+          <span className="text-2xl flex items-center gap-2">
+            {streakLoading ? (
+              "..."
+            ) : streakError || streak === null || streak === undefined ? (
+              "0 days"
+            ) : (
+              <>
+                <Flame className="w-5 h-5 text-white opacity-50" />
+                {streak} {streak === 1 ? "day" : "days"}
+              </>
+            )}
+          </span>
+        </TranslucentCard> */}
 
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
