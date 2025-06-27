@@ -1,10 +1,11 @@
 import "./globals.css";
 
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata } from "next";
 import { Jersey_15 } from "next/font/google";
 
 import { RootProvider } from "@/providers/RootProvider";
-
 const jersey15 = Jersey_15({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -65,6 +66,8 @@ export default function RootLayout({
       />
       <body className={`${jersey15.className} antialiased`}>
         <RootProvider>{children}</RootProvider>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
