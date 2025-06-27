@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   viewport:
     "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
   manifest: "/manifest.json",
-  themeColor: "#000000",
+  themeColor: "#18320f",
   colorScheme: "dark",
   icons: {
     icon: [
@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     "apple-mobile-web-app-title": "touchgrass.fm",
     "mobile-web-app-capable": "yes",
     "application-name": "touchgrass.fm",
-    "msapplication-TileColor": "#000000",
+    "msapplication-TileColor": "#18320f",
     "msapplication-config": "/browserconfig.xml",
   },
   // Additional metadata options
