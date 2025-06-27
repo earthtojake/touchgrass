@@ -1,6 +1,6 @@
 "use client";
 
-import { MountainSnow, Sprout, Trophy } from "lucide-react";
+import { BadgeQuestionMark, MountainSnow, Sprout, Trophy } from "lucide-react";
 
 import AudioPlayerButton from "@/components/AudioPlayerButton";
 import TitleText from "@/components/TitleText";
@@ -89,7 +89,10 @@ export default function HomePage({
 
         <div className="flex gap-4 items-center mt-2">
           <ButtonPushable onClick={onOpenFAQ} className="flex-1">
-            FAQ
+            <div className="flex items-center gap-x-2 justify-center">
+              <BadgeQuestionMark className="w-5 h-5" />
+              Help
+            </div>
           </ButtonPushable>
           <ButtonPushable onClick={onOpenLeaderboard} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">

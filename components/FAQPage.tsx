@@ -118,7 +118,7 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
       >
         <div className="flex items-center justify-between">
           <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
-            FAQ
+            Help
           </h1>
           <ButtonPushable className="mt-2" onClick={onClose}>
             <X className="w-6 h-6" />
