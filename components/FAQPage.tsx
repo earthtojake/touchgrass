@@ -21,7 +21,7 @@ const faqData: FAQItem[] = [
   {
     question: "How does it work?",
     answer:
-      "touchgrass.fm works by tracking intentional 'sessions' of time spent off your phone. To start a session, press the 'Start' button on the home page. A timer will begin counting up on the focus screen with a dark background. Your session ends when you navigate away from the focus screen by switching to another tab or app, indicating you were distracted or need to use your device again. Your focus session also ends when you lock your device.",
+      "touchgrass.fm works by tracking intentional 'sessions' of time spent off your phone. To start a session, press the 'Start' button on the home page. A timer will begin counting up on the focus screen with a dark background. Your session ends when you navigate away from the focus screen by switching to another tab or app, indicating you were distracted or need to use your device again. <u>Your focus session also ends when you lock your device.</u>",
   },
   {
     question: "When should I use it?",
@@ -31,7 +31,7 @@ const faqData: FAQItem[] = [
   {
     question: "Why does my device stay unlocked during a session?",
     answer:
-      "Your device needs to remain unlocked during a session so that we can accurately count the time you spend off your phone. We use a dark screen to minimize battery drain and disable touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
+      "Your device needs to remain unlocked during a session so that we can accurately count the time you spend off your phone. The app uses the WakeLock API to keep your device awake and unlocked. The focus screen also uses a dark background to minimize battery drain and disables touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
   },
   {
     question: "What devices are supported?",
@@ -64,7 +64,10 @@ function FAQItem({
       </button>
       {isOpen && (
         <div className="pt-2 pb-2 border-t border-[#18320f]/50">
-          <p className="text-lg leading-relaxed">{item.answer}</p>
+          <p
+            className="text-lg leading-relaxed"
+            dangerouslySetInnerHTML={{ __html: item.answer }}
+          />
         </div>
       )}
     </TranslucentCard>
