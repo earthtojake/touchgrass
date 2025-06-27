@@ -16,12 +16,12 @@ const ButtonPushable = React.forwardRef<HTMLButtonElement, ButtonPushableProps>(
       <Comp
         ref={ref}
         className={cn(
-          "bg-green-900 rounded-xl border-none p-0 cursor-pointer outline-offset-4 active:[&_.front]:translate-y-[-2px] select-none",
+          "bg-green-800 rounded-xl border-none p-0 cursor-pointer outline-offset-4 active:[&_.front]:translate-y-[-2px] select-none",
           className
         )}
         {...props}
       >
-        <span className="block px-[42px] py-3 rounded-xl bg-green-700 border-3 border-green-900 text-white transform translate-y-[-10px] transition-transform duration-75 front">
+        <span className="block px-4 py-3 rounded-xl bg-green-600 border-3 border-green-800 text-white transform translate-y-[-10px] transition-transform duration-75 front">
           {children}
         </span>
       </Comp>

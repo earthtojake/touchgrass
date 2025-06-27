@@ -4,6 +4,8 @@ import { Volume2, VolumeX } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
+import { ButtonPushable } from "./ui/button-pushable";
+
 export default function AudioPlayer() {
   const audioRef = useRef<HTMLAudioElement>(null);
 
@@ -86,16 +88,16 @@ export default function AudioPlayer() {
       />
 
       {/* Audio Control Button */}
-      <button
+      <ButtonPushable
         onClick={toggleAudio}
-        className="absolute bottom-4 right-4 bg-black bg-opacity-50 text-white p-3 rounded-full hover:bg-opacity-70 transition-all duration-200 z-10"
+        className="fixed bottom-8 right-4 z-10"
       >
         {!isAudioPlaying ? (
           <VolumeX className="w-6 h-6" />
         ) : (
           <Volume2 className="w-6 h-6" />
         )}
-      </button>
+      </ButtonPushable>
     </>
   );
 }
