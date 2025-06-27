@@ -43,9 +43,14 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
+html {
+  background-color: #18320f;
+}
+
 body {
   font-size: 1.2rem;
   line-height: 1.4;
+  background-color: #18320f;
 }
 
 /* You can also target specific text sizes if needed */
