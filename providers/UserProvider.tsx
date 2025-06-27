@@ -10,6 +10,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { useLocalStorage } from "usehooks-ts";
 
 import { createBrowserClient } from "@/lib/supabase/client";
 import { fetchUserInfo } from "@/lib/supabase/fetch-user-info";
@@ -71,7 +72,12 @@ export function UserProvider({ children }: { children: ReactNode }) {
     retry: 1,
   });
 
-  const user = !isLoading && !error ? remoteUser || EMPTY_USER_INFO : null;
+  const [localCopy, setLocalCopy] = useLocalStorage<UserInfo>(
+    "touchgrass-local-copy",
+    EMPTY_USER_INFO
+  );
+
+  const user = !isLoading && !error ? remoteUser || localCopy : null;
 
   const update = useCallback(
     (userInfoUpdates: Partial<UserInfo>) => {
@@ -88,8 +94,13 @@ export function UserProvider({ children }: { children: ReactNode }) {
           ...userInfoUpdates,
         };
       });
+
+      setLocalCopy((localCopy) => ({
+        ...localCopy,
+        ...userInfoUpdates,
+      }));
     },
-    [queryClient, queryKey]
+    [queryClient, queryKey, setLocalCopy]
   );
 
   const value = useMemo(
