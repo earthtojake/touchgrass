@@ -49,6 +49,9 @@ export default function Home() {
       }
     }
 
+    document.body.style.backgroundColor = "#000";
+    document.documentElement.style.backgroundColor = "#000";
+
     // make video element fullscreen
     if (screenfull.isEnabled && !screenfull.isFullscreen) {
       await screenfull.request(undefined, { navigationUI: "hide" });
@@ -81,6 +84,9 @@ export default function Home() {
 
   const endFocus = useCallback(async () => {
     console.log("end focus");
+
+    document.body.style.backgroundColor = "#18320f";
+    document.documentElement.style.backgroundColor = "#18320f";
 
     if (!user) {
       throw new Error("Not ready to end focus");
