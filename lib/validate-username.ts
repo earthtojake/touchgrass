@@ -9,7 +9,7 @@ export function validateUsername(username: string): {
   error?: string;
 } {
   // Trim whitespace
-  const trimmedUsername = username.trim();
+  const trimmedUsername = username.trim().toLowerCase();
 
   // Check if empty after trimming
   if (!trimmedUsername) {

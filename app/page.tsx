@@ -228,15 +228,15 @@ export default function Home() {
           ) : (
             <>
               <div className="flex items-center justify-between w-full gap-x-8">
-                <span className="font-bold">Last&nbsp;</span>
+                <span>Last&nbsp;</span>
                 <span>{formatDuration(user.lastDuration)}</span>
               </div>
               <div className="flex items-center justify-between w-full gap-x-8">
-                <span className="font-bold">Longest&nbsp;</span>
+                <span>Longest&nbsp;</span>
                 <span>{formatDuration(user.longestDuration)}</span>
               </div>
               <div className="flex items-center justify-between w-full gap-x-8">
-                <span className="font-bold">Total&nbsp;</span>
+                <span>Total&nbsp;</span>
                 <span>{formatDuration(user.totalDuration)}</span>
               </div>
             </>

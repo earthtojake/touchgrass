@@ -38,10 +38,7 @@ export function useLeaderboard(
     },
     staleTime: 1000 * 60 * 2, // 2 minutes
     retry: 2,
-    refetchOnWindowFocus: true,
   });
-
-  console.log("leaderboard", leaderboard);
 
   return useMemo(() => {
     return {

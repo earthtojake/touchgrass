@@ -16,8 +16,8 @@ export function Leaderboard({ type }: Props) {
       <table className="w-full text-white">
         <thead>
           <tr className="border-b border-gray-600">
-            <th className="text-left py-2 px-4 font-semibold">Rank</th>
-            <th className="text-right py-2 px-4 font-semibold">
+            <th className="text-left py-2 px-4">Rank</th>
+            <th className="text-right py-2 px-4">
               {type === "total" ? "Total Time" : "Longest Session"}
             </th>
           </tr>

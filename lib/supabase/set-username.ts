@@ -27,7 +27,7 @@ export async function setUsername(username: string) {
     throw new Error("Username cannot be empty");
   }
 
-  const trimmedUsername = username.trim();
+  const trimmedUsername = username.trim().toLowerCase();
 
   const validateResult = validateUsername(trimmedUsername);
 

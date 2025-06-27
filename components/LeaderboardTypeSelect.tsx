@@ -12,7 +12,7 @@ export function LeaderboardTypeSelect({
       <div className="flex bg-black bg-opacity-30 rounded-lg p-1">
         <button
           onClick={() => onTypeChange("total")}
-          className={`px-4 py-2 rounded-md transition-all duration-200 text-sm font-medium ${
+          className={`px-4 py-2 rounded-md transition-all duration-200 text-sm ${
             type === "total"
               ? "bg-white text-black shadow-sm"
               : "text-white hover:text-gray-200"
@@ -22,7 +22,7 @@ export function LeaderboardTypeSelect({
         </button>
         <button
           onClick={() => onTypeChange("longest")}
-          className={`px-4 py-2 rounded-md transition-all duration-200 text-sm font-medium ${
+          className={`px-4 py-2 rounded-md transition-all duration-200 text-sm ${
             type === "longest"
               ? "bg-white text-black shadow-sm"
               : "text-white hover:text-gray-200"

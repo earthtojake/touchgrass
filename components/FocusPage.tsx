@@ -24,7 +24,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
       {isMobile && <FocusCanvas containerRef={containerRef} />}
 
       {/* Text with black background for visibility */}
-      <div className="text-gray-500 font-semibold text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10 pointer-events-none select-none">
+      <div className="text-gray-500 text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10 pointer-events-none select-none">
         <p className="text-2xl md:text-4xl rounded-sm px-2">
           touched grass for
         </p>
@@ -32,7 +32,8 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           {formatDuration(currentFocusSeconds, true)}
         </p>
         <p className="text-2xl md:text-4xl rounded-sm px-2">
-          keep this tab open and your device unlocked
+          to end your focus session, switch tabs or lock your{" "}
+          {isMobile ? "phone" : "device"}
         </p>
       </div>
     </div>

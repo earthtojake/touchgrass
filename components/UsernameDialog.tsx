@@ -50,7 +50,7 @@ export default function UsernameDialog({
       try {
         const hadUsername = !!(user && user.username);
 
-        const tidyUsername = username.trim();
+        const tidyUsername = username.trim().toLowerCase();
 
         const validateResult = validateUsername(tidyUsername);
 
@@ -97,7 +97,7 @@ export default function UsernameDialog({
         className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl font-bold mb-4 text-black">
+        <h2 className="text-xl mb-4 text-black">
           {hasUsername ? "Change Username" : "Join Leaderboard"}
         </h2>
 
@@ -105,7 +105,7 @@ export default function UsernameDialog({
           <div className="mb-4">
             <label
               htmlFor="username"
-              className="block text-sm font-medium text-gray-700 mb-2"
+              className="block text-sm text-gray-700 mb-2"
             >
               Username
             </label>
@@ -114,7 +114,7 @@ export default function UsernameDialog({
               type="text"
               id="username"
               value={username}
-              onChange={(e) => setUsernameValue(e.target.value)}
+              onChange={(e) => setUsernameValue(e.target.value.toLowerCase())}
               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
               placeholder="Enter your username"
               disabled={isSubmitting}

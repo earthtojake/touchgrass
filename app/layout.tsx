@@ -9,7 +9,7 @@ const jersey15 = Jersey_15({ weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "touchgrass.fm",
-  description: "touchgrass.fm",
+  description: "Stop touching your phone. Start touching grass.",
   viewport:
     "width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no",
   manifest: "/manifest.json",
@@ -41,13 +41,13 @@ export const metadata: Metadata = {
   robots: "index, follow",
   openGraph: {
     title: "touchgrass.fm",
-    description: "touchgrass.fm",
+    description: "Stop touching your phone. Start touching grass.",
     images: ["/preview1.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "touchgrass.fm",
-    description: "touchgrass.fm",
+    description: "Stop touching your phone. Start touching grass.",
     images: ["/preview1.png"],
   },
 };
