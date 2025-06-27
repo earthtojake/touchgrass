@@ -32,7 +32,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           {formatDuration(currentFocusSeconds, true)}
         </p>
         <p className="text-2xl md:text-4xl rounded-sm px-2">
-          to end your focus session, switch tabs or lock your{" "}
+          to end your session, switch tabs or lock your{" "}
           {isMobile ? "phone" : "device"}
         </p>
       </div>
