@@ -28,9 +28,7 @@ export default function VideoBackground() {
           <Image
             src="/media/loop1.gif"
             alt="background loop"
-            className={`h-full w-auto min-w-[150vw] object-cover object-center transition-opacity duration-300 ${
-              gifLoaded ? "opacity-100" : "opacity-0"
-            }`}
+            className="h-full w-auto min-w-[150vw] object-cover object-center"
             width={800}
             height={450}
             onLoad={() => setGifLoaded(true)}
