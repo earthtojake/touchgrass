@@ -6,7 +6,11 @@ import { useLocalStorage } from "usehooks-ts";
 
 import { ButtonPushable } from "./ui/button-pushable";
 
-export default function AudioPlayer() {
+export default function AudioPlayerButton({
+  className,
+}: {
+  className?: string;
+}) {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   // Audio state management
@@ -88,10 +92,7 @@ export default function AudioPlayer() {
       />
 
       {/* Audio Control Button */}
-      <ButtonPushable
-        onClick={toggleAudio}
-        className="fixed bottom-8 right-4 z-10"
-      >
+      <ButtonPushable onClick={toggleAudio} className={className}>
         {!isAudioPlaying ? (
           <VolumeX className="w-6 h-6" />
         ) : (

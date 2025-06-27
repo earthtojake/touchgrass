@@ -1,0 +1,71 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useState } from "react";
+import { useLocalStorage } from "usehooks-ts";
+
+import { Leaderboard } from "@/components/Leaderboard";
+import { LeaderboardTypeSelect } from "@/components/LeaderboardTypeSelect";
+import TranslucentCard from "@/components/TranslucentCard";
+import { ButtonPushable } from "@/components/ui/button-pushable";
+import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { useUser } from "@/hooks/useUser";
+
+import UsernameDialog from "./UsernameDialog";
+
+export function LeaderboardPage({ onClose }: { onClose: () => void }) {
+  const [type, setType] = useLocalStorage<"longest" | "total">(
+    "touchgrass-leaderboard-type",
+    "total"
+  );
+
+  const isMobile = useIsMobile();
+
+  const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
+
+  const { user, isAuthenticated } = useUser();
+
+  const showUsernameButton =
+    isAuthenticated &&
+    !!user &&
+    user.totalDuration >= MIN_SESSION_DURATION_SECONDS;
+
+  return (
+    <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
+      <TranslucentCard
+        isFullScreen={isMobile}
+        className="p-4 w-full md:max-w-[450px] h-full md:max-h-[600px] overflow-y-auto space-y-4"
+      >
+        <div className="flex items-center justify-between">
+          <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
+            Leaderboard
+          </h1>
+          <ButtonPushable className="mt-2" onClick={onClose}>
+            <X className="w-4 h-4" />
+          </ButtonPushable>
+        </div>
+
+        {showUsernameButton ? (
+          <ButtonPushable
+            onClick={() => setIsUsernameDialogOpen(true)}
+            variant="primary"
+          >
+            {user?.username ? user.username : "Join Leaderboard"}
+          </ButtonPushable>
+        ) : null}
+
+        <LeaderboardTypeSelect type={type} onTypeChange={setType} />
+        <Leaderboard type={type} />
+      </TranslucentCard>
+
+      <UsernameDialog
+        isOpen={isUsernameDialogOpen}
+        onClose={() => setIsUsernameDialogOpen(false)}
+        onSuccess={() => {
+          console.log("Username set successfully");
+        }}
+      />
+    </div>
+  );
+}

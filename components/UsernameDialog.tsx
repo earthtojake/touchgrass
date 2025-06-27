@@ -7,6 +7,9 @@ import { useUser } from "@/hooks/useUser";
 import { setUsername } from "@/lib/supabase/set-username";
 import { validateUsername } from "@/lib/validate-username";
 
+import TranslucentCard from "./TranslucentCard";
+import { ButtonPushable } from "./ui/button-pushable";
+
 interface UsernameDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -90,23 +93,20 @@ export default function UsernameDialog({
 
   return (
     <div
-      className="fixed inset-0 bg-[#000000b0] flex items-center justify-center z-50"
+      className="fixed top-0 left-0 right-0 bottom-0 bg-[#000000b0] flex items-center justify-center z-50"
       onClick={onClose}
     >
-      <div
-        className="bg-white rounded-lg p-6 w-full max-w-md mx-4"
+      <TranslucentCard
+        className="p-6 w-full max-w-md mx-4 space-y-4 flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        <h2 className="text-xl mb-4 text-black">
+        <h2 className="text-3xl text-white">
           {hasUsername ? "Change Username" : "Join Leaderboard"}
         </h2>
 
         <form onSubmit={handleSubmit}>
-          <div className="mb-4">
-            <label
-              htmlFor="username"
-              className="block text-sm text-gray-700 mb-2"
-            >
+          <div className="mb-6 space-y-2">
+            <label htmlFor="username" className="block text-white">
               Username
             </label>
             <input
@@ -115,37 +115,39 @@ export default function UsernameDialog({
               id="username"
               value={username}
               onChange={(e) => setUsernameValue(e.target.value.toLowerCase())}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400"
+              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent text-white placeholder-gray-500"
               placeholder="Enter your username"
               disabled={isSubmitting}
             />
           </div>
 
-          {error && <div className="mb-4 text-red-600 text-sm">{error}</div>}
+          {error && <div className="text-red-600 mb-6">{error}</div>}
 
           <div className="flex justify-end gap-3">
-            <button
+            <ButtonPushable
               type="button"
+              variant="gray"
               onClick={handleClose}
               disabled={isSubmitting}
-              className="px-4 py-2 text-gray-600 hover:text-gray-800 disabled:opacity-50"
+              className="disabled:opacity-50"
             >
               Cancel
-            </button>
-            <button
+            </ButtonPushable>
+            <ButtonPushable
               type="submit"
+              variant="primary"
               disabled={
                 isSubmitting ||
                 !username.trim() ||
                 !!(user && username.trim() === user.username)
               }
-              className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSubmitting ? "Submitting..." : "Submit"}
-            </button>
+            </ButtonPushable>
           </div>
         </form>
-      </div>
+      </TranslucentCard>
     </div>
   );
 }

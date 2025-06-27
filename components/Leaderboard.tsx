@@ -15,16 +15,16 @@ export function Leaderboard({ type }: Props) {
     <div className="w-full">
       <table className="w-full text-white">
         <thead>
-          <tr className="border-b border-gray-600">
-            <th className="text-left py-2 px-4">Rank</th>
-            <th className="text-right py-2 px-4">
+          <tr className="border-b border-[#18320f]">
+            <th className="text-left py-2 px-4 font-normal">Rank</th>
+            <th className="text-right py-2 px-4 font-normal">
               {type === "total" ? "Total Time" : "Longest Session"}
             </th>
           </tr>
         </thead>
         <tbody>
           {leaderboard?.map((entry, index) => (
-            <tr key={entry.userId} className="border-b border-gray-700">
+            <tr key={entry.userId} className="border-b border-[#18320f]">
               <td className="py-2 px-4">
                 #{index + 1} {entry.username}
               </td>

@@ -1,21 +1,15 @@
 "use client";
 
-import { MountainSnow, Sprout } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import screenfull from "screenfull";
 
-import AudioPlayer from "@/components/AudioPlayer";
 import FocusPage from "@/components/FocusPage";
-import TitleText from "@/components/TitleText";
-import { Button } from "@/components/ui/button";
-import { ButtonPushable } from "@/components/ui/button-pushable";
-import UsernameDialog from "@/components/UsernameDialog";
+import HomePage from "@/components/HomePage";
+import { LeaderboardPage } from "@/components/LeaderboardPage";
 import VideoBackground from "@/components/VideoBackground";
 import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
-import { formatDuration } from "@/lib/format-duration";
 import { ensureAnonymousAuth } from "@/lib/supabase/ensure-anonymous-auth";
 import { insertFocusSession } from "@/lib/supabase/insert-focus-session";
 
@@ -26,10 +20,8 @@ export default function Home() {
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
-  const router = useRouter();
 
-  const { user, isAuthenticated, isLoading, error, update } = useUser();
+  const { user, update } = useUser();
 
   const startFocus = useCallback(async () => {
     console.log("start focus");
@@ -213,98 +205,28 @@ export default function Home() {
     };
   }, [isMobile, endFocus]);
 
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+
+  const handleOpenLeaderboard = useCallback(() => {
+    setIsLeaderboardOpen(true);
+  }, []);
+
   return isFocus ? (
     // Focus mode screen
     <FocusPage currentFocusSeconds={currentFocusSeconds} />
   ) : (
     <>
       <VideoBackground />
-      <AudioPlayer />
-      <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center gap-y-8 px-4 py-8">
-        {/* Title above the button */}
-        <TitleText className="mb-8" />
-
-        <ButtonPushable onClick={startFocus} className="text-4xl min-w-[360px]">
-          Start
-        </ButtonPushable>
-
-        {/* Focus Duration Display */}
-        <div className="flex flex-col gap-4 min-w-[360px]">
-          <div className="flex gap-4">
-            {/* Last Session */}
-            <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
-              <span className="text-lg">Last Session</span>
-              <span className="text-2xl ">
-                {isLoading
-                  ? "..."
-                  : error || !user
-                  ? "Error"
-                  : formatDuration(user.lastDuration, user.totalDuration > 0)}
-              </span>
-            </div>
-            {/* Longest */}
-            <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
-              <span className="text-lg">Longest Session</span>
-              <span className="text-2xl flex items-center gap-1">
-                {isLoading ? (
-                  "..."
-                ) : error || !user ? (
-                  "Error"
-                ) : (
-                  <>
-                    <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
-                    {formatDuration(
-                      user.longestDuration,
-                      user.totalDuration > 0
-                    )}
-                  </>
-                )}
-              </span>
-            </div>
-          </div>
-          {/* Total (spans both columns) */}
-          <div className="bg-[#18320f]/30 border-[#18320f] border-2 backdrop-blur-sm text-white py-2 px-4 rounded-lg flex items-center justify-between col-span-2">
-            <span className="text-2xl">Total Time</span>
-            <span className="text-2xl flex items-center gap-2">
-              {isLoading ? (
-                "..."
-              ) : error || !user ? (
-                "Error"
-              ) : (
-                <>
-                  <MountainSnow className="w-5 h-5 text-gray-300" />
-                  {formatDuration(user.totalDuration, user.totalDuration > 0)}
-                </>
-              )}
-            </span>
-          </div>
-        </div>
-
-        {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
-
-        <div className="absolute bottom-8 flex gap-2 z-10 justify-center w-full">
-          {isAuthenticated &&
-            user &&
-            user.totalDuration >= MIN_SESSION_DURATION_SECONDS && (
-              <Button onClick={() => setIsUsernameDialogOpen(true)} size="lg">
-                {user.username ? user.username : "Join Leaderboard"}
-              </Button>
-            )}
-          <Button onClick={() => router.push("/leaderboard")} size="lg">
-            View Leaderboard
-          </Button>
-        </div>
-      </div>
-
-      {/* Username Dialog */}
-      <UsernameDialog
-        isOpen={isUsernameDialogOpen}
-        onClose={() => setIsUsernameDialogOpen(false)}
-        onSuccess={() => {
-          // You can add any success handling here if needed
-          console.log("Username set successfully");
-        }}
-      />
+      {isLeaderboardOpen ? (
+        // Leaderboard screen
+        <LeaderboardPage onClose={() => setIsLeaderboardOpen(false)} />
+      ) : (
+        // Home page screen
+        <HomePage
+          onStartFocus={startFocus}
+          onOpenLeaderboard={handleOpenLeaderboard}
+        />
+      )}
     </>
   );
 }
