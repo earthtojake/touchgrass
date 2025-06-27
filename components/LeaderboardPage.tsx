@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { CircleUserRound, X } from "lucide-react";
 import { useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
@@ -10,6 +10,7 @@ import TranslucentCard from "@/components/TranslucentCard";
 import { ButtonPushable } from "@/components/ui/button-pushable";
 import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
+import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useUser } from "@/hooks/useUser";
 
 import UsernameDialog from "./UsernameDialog";
@@ -21,6 +22,8 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
   );
 
   const isMobile = useIsMobile();
+
+  const { refetch } = useLeaderboard(type);
 
   const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
 
@@ -42,16 +45,20 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
             Leaderboard
           </h1>
           <ButtonPushable className="mt-2" onClick={onClose}>
-            <X className="w-4 h-4" />
+            <X className="w-6 h-6" />
           </ButtonPushable>
         </div>
 
         {showUsernameButton ? (
           <ButtonPushable
             onClick={() => setIsUsernameDialogOpen(true)}
-            variant="primary"
+            variant={user?.username ? "default" : "primary"}
+            className="w-full"
           >
-            {user?.username ? user.username : "Join Leaderboard"}
+            <div className="flex items-center gap-2 justify-center">
+              {user?.username ? <CircleUserRound className="w-5 h-5" /> : null}
+              {user?.username ? user.username : "Join Leaderboard"}
+            </div>
           </ButtonPushable>
         ) : null}
 
@@ -63,6 +70,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
         isOpen={isUsernameDialogOpen}
         onClose={() => setIsUsernameDialogOpen(false)}
         onSuccess={() => {
+          refetch();
           console.log("Username set successfully");
         }}
       />

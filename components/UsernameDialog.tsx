@@ -93,7 +93,7 @@ export default function UsernameDialog({
 
   return (
     <div
-      className="fixed top-0 left-0 right-0 bottom-0 bg-[#000000b0] flex items-center justify-center z-50"
+      className="fixed top-0 left-0 right-0 bottom-0 bg-[#00000014] flex items-center justify-center z-50"
       onClick={onClose}
     >
       <TranslucentCard

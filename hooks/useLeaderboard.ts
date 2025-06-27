@@ -15,25 +15,28 @@ import {
 interface UseLeaderboardReturn {
   leaderboard?: LongestLeaderboardEntry[] | TotalLeaderboardEntry[] | null;
   isLoading: boolean;
+  refetch: () => void;
   error?: Error | null;
 }
 
+const LIMIT = 50;
+
 export function useLeaderboard(
-  type: "total" | "longest",
-  limit: number = 50
+  type: "total" | "longest"
 ): UseLeaderboardReturn {
   const {
     data: leaderboard,
     isLoading,
+    refetch,
     error,
   } = useQuery({
-    queryKey: ["leaderboard", type, limit],
+    queryKey: ["leaderboard", type],
     queryFn: async () => {
       switch (type) {
         case "longest":
-          return await fetchLongestLeaderboard(limit);
+          return await fetchLongestLeaderboard(LIMIT);
         case "total":
-          return await fetchTotalLeaderboard(limit);
+          return await fetchTotalLeaderboard(LIMIT);
       }
     },
     staleTime: 1000 * 60 * 2, // 2 minutes
@@ -44,7 +47,8 @@ export function useLeaderboard(
     return {
       leaderboard,
       isLoading,
+      refetch,
       error,
     };
-  }, [leaderboard, isLoading, error]);
+  }, [leaderboard, refetch, isLoading, error]);
 }

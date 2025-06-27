@@ -6,7 +6,7 @@ type Props = {
 };
 
 export function Leaderboard({ type }: Props) {
-  const { leaderboard, isLoading, error } = useLeaderboard(type, 50); // Get top 50
+  const { leaderboard, isLoading, error } = useLeaderboard(type);
 
   if (isLoading) return <div className="py-2 px-4">Loading...</div>;
   if (error) return <div className="py-2 px-4">Error: {error.message}</div>;
