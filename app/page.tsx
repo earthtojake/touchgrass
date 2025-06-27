@@ -226,7 +226,7 @@ export default function Home() {
           <div className="flex flex-col gap-4 px-4">
             <div className="flex gap-4">
               {/* Last Session */}
-              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-4 rounded-lg flex flex-col items-center justify-center flex-1">
+              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
                 <span className="text-lg">Last Session</span>
                 <span className="text-2xl ">
                   {isLoading
@@ -237,7 +237,7 @@ export default function Home() {
                 </span>
               </div>
               {/* Longest */}
-              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-4 rounded-lg flex flex-col items-center justify-center flex-1">
+              <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-2 rounded-lg flex flex-col items-center justify-center flex-1">
                 <span className="text-lg">Longest Session</span>
                 <span className="text-2xl flex items-center gap-1">
                   {isLoading ? (
@@ -254,7 +254,7 @@ export default function Home() {
               </div>
             </div>
             {/* Total (spans both columns) */}
-            <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white p-4 rounded-lg flex items-center justify-between col-span-2">
+            <div className="bg-black/50 border-[#18320f] border-2 backdrop-blur-sm text-white py-2 px-4 rounded-lg flex items-center justify-between col-span-2">
               <span className="text-2xl">Total Time</span>
               <span className="text-2xl flex items-center gap-2">
                 {isLoading ? (
