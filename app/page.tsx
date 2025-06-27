@@ -283,11 +283,13 @@ export default function Home() {
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
         <div className="absolute bottom-8 flex gap-2 z-10 justify-center w-full">
-          {isAuthenticated && user && user.totalDuration > 0 && (
-            <Button onClick={() => setIsUsernameDialogOpen(true)} size="lg">
-              {user.username ? user.username : "Join Leaderboard"}
-            </Button>
-          )}
+          {isAuthenticated &&
+            user &&
+            user.totalDuration >= MIN_SESSION_DURATION_SECONDS && (
+              <Button onClick={() => setIsUsernameDialogOpen(true)} size="lg">
+                {user.username ? user.username : "Join Leaderboard"}
+              </Button>
+            )}
           <Button onClick={() => router.push("/leaderboard")} size="lg">
             View Leaderboard
           </Button>
