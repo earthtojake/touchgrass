@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import screenfull from "screenfull";
 
+import { FAQPage } from "@/components/FAQPage";
 import FocusPage from "@/components/FocusPage";
 import HomePage from "@/components/HomePage";
 import { LeaderboardPage } from "@/components/LeaderboardPage";
@@ -206,9 +207,14 @@ export default function Home() {
   }, [isMobile, endFocus]);
 
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [isFAQOpen, setIsFAQOpen] = useState(false);
 
   const handleOpenLeaderboard = useCallback(() => {
     setIsLeaderboardOpen(true);
+  }, []);
+
+  const handleOpenFAQ = useCallback(() => {
+    setIsFAQOpen(true);
   }, []);
 
   return isFocus ? (
@@ -220,11 +226,15 @@ export default function Home() {
       {isLeaderboardOpen ? (
         // Leaderboard screen
         <LeaderboardPage onClose={() => setIsLeaderboardOpen(false)} />
+      ) : isFAQOpen ? (
+        // FAQ screen
+        <FAQPage onClose={() => setIsFAQOpen(false)} />
       ) : (
         // Home page screen
         <HomePage
           onStartFocus={startFocus}
           onOpenLeaderboard={handleOpenLeaderboard}
+          onOpenFAQ={handleOpenFAQ}
         />
       )}
     </>

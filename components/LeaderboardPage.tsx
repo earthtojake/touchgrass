@@ -38,7 +38,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
     <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
       <TranslucentCard
         isFullScreen={isMobile}
-        className="p-4 w-full md:max-w-[450px] h-full md:max-h-[600px] space-y-4 flex flex-col pb-8"
+        className="p-4 w-full md:max-w-[450px] h-full md:max-h-[600px] space-y-4 flex flex-col pb-8 backdrop-blur-md"
       >
         <div className="flex items-center justify-between">
           <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
@@ -60,7 +60,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
             onClick={() => setIsUsernameDialogOpen(true)}
             variant={user?.username ? "default" : "primary"}
             className="w-full"
-            size={!user?.username ? "lg" : "md"}
+            size="lg"
           >
             <div className="flex items-center gap-2 justify-center">
               {user?.username ? <CircleUserRound className="w-5 h-5" /> : null}

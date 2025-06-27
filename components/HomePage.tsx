@@ -13,11 +13,13 @@ import TranslucentCard from "./TranslucentCard";
 interface HomePageProps {
   onStartFocus: () => void;
   onOpenLeaderboard: () => void;
+  onOpenFAQ: () => void;
 }
 
 export default function HomePage({
   onStartFocus,
   onOpenLeaderboard,
+  onOpenFAQ,
 }: HomePageProps) {
   const { user, isLoading, error } = useUser();
 
@@ -86,6 +88,9 @@ export default function HomePage({
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
         <div className="flex gap-4 items-center mt-2">
+          <ButtonPushable onClick={onOpenFAQ} className="flex-1">
+            FAQ
+          </ButtonPushable>
           <ButtonPushable onClick={onOpenLeaderboard} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <Trophy className="w-5 h-5" />
