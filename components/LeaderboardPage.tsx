@@ -49,25 +49,30 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
           </ButtonPushable>
         </div>
 
-        <LeaderboardTypeSelect type={type} onTypeChange={setType} />
-
-        <div className="flex-grow overflow-y-auto">
-          <Leaderboard type={type} />
-        </div>
-
         {showUsernameButton ? (
           <ButtonPushable
             onClick={() => setIsUsernameDialogOpen(true)}
             variant={user?.username ? "default" : "primary"}
-            className="w-full"
-            size="lg"
+            className="w-full mt-2"
+            size={!user?.username ? "lg" : "md"}
           >
             <div className="flex items-center gap-2 justify-center">
               {user?.username ? <CircleUserRound className="w-5 h-5" /> : null}
               {user?.username ? user.username : "Join Leaderboard"}
             </div>
           </ButtonPushable>
-        ) : null}
+        ) : (
+          <p>
+            You can join the leaderboard when you have 1 minute of total grass
+            time.
+          </p>
+        )}
+
+        <LeaderboardTypeSelect type={type} onTypeChange={setType} />
+
+        <div className="flex-grow overflow-y-auto">
+          <Leaderboard type={type} />
+        </div>
       </TranslucentCard>
 
       <UsernameDialog

@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useUser } from "@/hooks/useUser";
@@ -36,8 +35,6 @@ export default function UsernameDialog({
 
   const hasUsername = !!(user && user.username);
 
-  const router = useRouter();
-
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
@@ -51,8 +48,6 @@ export default function UsernameDialog({
       setError("");
 
       try {
-        const hadUsername = !!(user && user.username);
-
         const tidyUsername = username.trim().toLowerCase();
 
         const validateResult = validateUsername(tidyUsername);
@@ -68,17 +63,13 @@ export default function UsernameDialog({
         onSuccess();
         onClose();
         setUsernameValue("");
-
-        if (!hadUsername) {
-          router.push("/leaderboard");
-        }
       } catch (err) {
         setError(err instanceof Error ? err.message : "Failed to set username");
       } finally {
         setIsSubmitting(false);
       }
     },
-    [username, router, update, onSuccess, onClose, user]
+    [username, update, onSuccess, onClose, user]
   );
 
   const handleClose = () => {

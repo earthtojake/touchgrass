@@ -78,9 +78,9 @@ function FAQItem({
     <TranslucentCard className="mb-3">
       <button
         onClick={onToggle}
-        className="w-full text-left flex items-center justify-between py-2"
+        className="w-full text-left flex items-center justify-between py-2 cursor-pointer"
       >
-        <span className="text-lg font-medium pr-4">{item.question}</span>
+        <span className="text-lg pr-4">{item.question}</span>
         {isOpen ? (
           <ChevronUp className="w-5 h-5 flex-shrink-0" />
         ) : (
@@ -89,7 +89,7 @@ function FAQItem({
       </button>
       {isOpen && (
         <div className="pt-2 pb-2 border-t border-[#18320f]/50">
-          <p className="text-sm leading-relaxed">{item.answer}</p>
+          <p className="text-lg leading-relaxed">{item.answer}</p>
         </div>
       )}
     </TranslucentCard>

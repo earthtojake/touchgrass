@@ -2,7 +2,6 @@
 
 import { BadgeQuestionMark, MountainSnow, Sprout, Trophy } from "lucide-react";
 
-import AudioPlayerButton from "@/components/AudioPlayerButton";
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
 import { useUser } from "@/hooks/useUser";
@@ -88,19 +87,19 @@ export default function HomePage({
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
         <div className="flex gap-4 items-center mt-2">
-          <ButtonPushable onClick={onOpenFAQ} className="flex-1">
-            <div className="flex items-center gap-x-2 justify-center">
-              <BadgeQuestionMark className="w-5 h-5" />
-              Help
-            </div>
-          </ButtonPushable>
           <ButtonPushable onClick={onOpenLeaderboard} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <Trophy className="w-5 h-5" />
               Leaderboard
             </div>
           </ButtonPushable>
-          <AudioPlayerButton />
+          <ButtonPushable onClick={onOpenFAQ} className="flex-1">
+            <div className="flex items-center gap-x-2 justify-center">
+              <BadgeQuestionMark className="w-5 h-5" />
+              Help
+            </div>
+          </ButtonPushable>
+          {/* <AudioPlayerButton /> */}
         </div>
       </div>
     </div>
