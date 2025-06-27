@@ -61,7 +61,6 @@ export default function RootLayout({
         name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"
       />
-      <meta name="apple-mobile-web-app-title" content="touchgrass.fm" />
       <body className={`${jersey15.className} antialiased`}>
         <RootProvider>{children}</RootProvider>
       </body>
