@@ -21,6 +21,20 @@ export default function FocusPage({
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
   const [isEnding, setIsEnding] = useState(false);
+  const [lastClickTime, setLastClickTime] = useState(0);
+
+  const handleEndDoubleClick = () => {
+    const currentTime = Date.now();
+    const timeDiff = currentTime - lastClickTime;
+
+    if (timeDiff <= 1000 && lastClickTime !== 0) {
+      // Double click detected within 1 second
+      onEndFocus();
+    } else {
+      // First click or too much time has passed
+      setLastClickTime(currentTime);
+    }
+  };
 
   return (
     <div
@@ -61,12 +75,24 @@ export default function FocusPage({
         onClose={() => setIsEnding(false)}
         variant="gray"
       >
-        <p>Are you sure you want to end your session?</p>
+        <p>
+          Are you sure you want to end your session?
+          {isMobile ? (
+            <>
+              &nbsp;<u>Double click</u> the &quot;End&quot; button below to
+              confirm.
+            </>
+          ) : null}
+        </p>
         <div className="flex gap-x-4 justify-end">
           <ButtonPushable size="sm" onClick={() => setIsEnding(false)}>
             continue touching grass
           </ButtonPushable>
-          <ButtonPushable size="sm" variant="destructive" onClick={onEndFocus}>
+          <ButtonPushable
+            size="sm"
+            variant="destructive"
+            onClick={isMobile ? handleEndDoubleClick : onEndFocus}
+          >
             end
           </ButtonPushable>
         </div>
