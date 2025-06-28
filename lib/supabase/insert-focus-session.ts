@@ -125,7 +125,7 @@ export async function insertFocusSession(durationSeconds: number) {
     }
 
     return focusSessionData;
-  } catch (error) {
+  } catch (_error) {
     throw new Error("Something went wrong");
   }
 }

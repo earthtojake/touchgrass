@@ -36,11 +36,12 @@ export async function fetchLeaderboard(
         created_at,
         users!users_longest_session_fkey(
           user_id,
-          username
+          username,
+          is_public
         )
       `
         )
-        .not("users.username", "is", null); // Only include users with usernames
+        .not("users.is_public", "is", false); // Only include users that are public
 
       // Add date filter if startDate is specified
       if (startDate) {

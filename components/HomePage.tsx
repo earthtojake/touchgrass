@@ -1,6 +1,12 @@
 "use client";
 
-import { BadgeQuestionMark, MountainSnow, Sprout, Trophy } from "lucide-react";
+import {
+  BadgeQuestionMark,
+  MountainSnow,
+  Sprout,
+  Trophy,
+  UserCircle,
+} from "lucide-react";
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
@@ -13,12 +19,14 @@ interface HomePageProps {
   onStartFocus: () => void;
   onOpenLeaderboard: () => void;
   onOpenFAQ: () => void;
+  onOpenAccount: () => void;
 }
 
 export default function HomePage({
   onStartFocus,
   onOpenLeaderboard,
   onOpenFAQ,
+  onOpenAccount,
 }: HomePageProps) {
   const { user, isCreated, isLoading, error } = useUser();
   // const { streak, isLoading: streakLoading, error: streakError } = useStreak();
@@ -34,7 +42,7 @@ export default function HomePage({
           onClick={onStartFocus}
           variant="primary"
           size="lg"
-          className="text-4xl w-full"
+          className="w-full"
         >
           Start
         </ButtonPushable>
@@ -46,9 +54,9 @@ export default function HomePage({
             <span className="text-2xl ">
               {isLoading
                 ? "..."
-                : error || !user
+                : error
                 ? "Error"
-                : formatDuration(user.lastDuration, user.totalDuration > 0)}
+                : formatDuration(user?.lastDuration ?? 0)}
             </span>
           </TranslucentCard>
           {/* Longest */}
@@ -57,12 +65,12 @@ export default function HomePage({
             <span className="text-2xl flex items-center gap-1">
               {isLoading ? (
                 "..."
-              ) : error || !user ? (
+              ) : error ? (
                 "Error"
               ) : (
                 <>
                   <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
-                  {formatDuration(user.longestDuration, user.totalDuration > 0)}
+                  {formatDuration(user?.longestDuration ?? 0)}
                 </>
               )}
             </span>
@@ -74,14 +82,14 @@ export default function HomePage({
           <span className="text-2xl flex items-center gap-2">
             {isLoading ? (
               "..."
-            ) : error || !user ? (
+            ) : error ? (
               "Error"
             ) : (
               <>
                 {isCreated && (
                   <MountainSnow className="w-5 h-5 text-white opacity-50" />
                 )}
-                {formatDuration(user.totalDuration, user.totalDuration > 0)}
+                {formatDuration(user?.totalDuration ?? 0)}
               </>
             )}
           </span>
@@ -106,7 +114,7 @@ export default function HomePage({
 
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
-        <div className="flex gap-4 items-center mt-2">
+        <div className="flex gap-4 items-center">
           <ButtonPushable onClick={onOpenLeaderboard} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <Trophy className="w-5 h-5" />
@@ -118,6 +126,9 @@ export default function HomePage({
               <BadgeQuestionMark className="w-5 h-5" />
               Help
             </div>
+          </ButtonPushable>
+          <ButtonPushable onClick={onOpenAccount}>
+            <UserCircle className="w-5 h-5" />
           </ButtonPushable>
         </div>
       </div>

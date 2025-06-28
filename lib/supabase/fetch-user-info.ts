@@ -48,6 +48,7 @@ export async function fetchUserInfo(): Promise<UserInfo | null> {
     }
 
     return {
+      userId: userRow.user_id,
       totalDuration: userRow.total_duration,
       lastDuration: userRow.last_session_row?.duration ?? 0,
       longestDuration: userRow.longest_session_row?.duration ?? 0,

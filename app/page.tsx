@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import screenfull from "screenfull";
 
+import { AccountPage } from "@/components/AccountPage";
 import { FAQPage } from "@/components/FAQPage";
 import FocusPage from "@/components/FocusPage";
 import HomePage from "@/components/HomePage";
@@ -81,10 +82,6 @@ export default function Home() {
     document.body.style.backgroundColor = "#18320f";
     document.documentElement.style.backgroundColor = "#18320f";
 
-    if (!user) {
-      throw new Error("Not ready to end focus");
-    }
-
     // Clear the timer interval
     if (timerIntervalRef.current) {
       clearInterval(timerIntervalRef.current);
@@ -111,16 +108,18 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    // optimistically update stats
-    update({
-      totalDuration: user.totalDuration + durationSecs,
-      lastDuration: durationSecs,
-      longestDuration: Math.max(user.longestDuration, durationSecs),
-    });
-
-    if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
-      // ignore sessions less than 60 seconds
+    if (user && durationSecs < MIN_SESSION_DURATION_SECONDS) {
+      // ignore sessions less than 15 seconds after the first session
       return;
+    }
+
+    if (user) {
+      // optimistically update stats
+      update({
+        totalDuration: (user?.totalDuration ?? 0) + durationSecs,
+        lastDuration: durationSecs,
+        longestDuration: Math.max(user?.longestDuration ?? 0, durationSecs),
+      });
     }
 
     // sign in if not already signed in
@@ -208,6 +207,7 @@ export default function Home() {
 
   const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isFAQOpen, setIsFAQOpen] = useState(false);
+  const [isAccountOpen, setIsAccountOpen] = useState(false);
 
   const handleOpenLeaderboard = useCallback(() => {
     setIsLeaderboardOpen(true);
@@ -223,7 +223,10 @@ export default function Home() {
   ) : (
     <>
       <VideoBackground />
-      {isLeaderboardOpen ? (
+      {isAccountOpen ? (
+        // Account screen
+        <AccountPage onClose={() => setIsAccountOpen(false)} />
+      ) : isLeaderboardOpen ? (
         // Leaderboard screen
         <LeaderboardPage onClose={() => setIsLeaderboardOpen(false)} />
       ) : isFAQOpen ? (
@@ -235,6 +238,7 @@ export default function Home() {
           onStartFocus={startFocus}
           onOpenLeaderboard={handleOpenLeaderboard}
           onOpenFAQ={handleOpenFAQ}
+          onOpenAccount={() => setIsAccountOpen(true)}
         />
       )}
     </>

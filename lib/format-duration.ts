@@ -5,12 +5,9 @@
  * @param fullText - Optional parameter to render full text instead of abbreviated format
  * @returns Formatted string like "45s", "2d 3h 15m", or "2 days, 3 hours, 15 minutes"
  */
-export function formatDuration(
-  seconds: number,
-  showSeconds: boolean = false
-): string {
+export function formatDuration(seconds: number): string {
   // For the first 60 seconds, show seconds
-  if (seconds < 60 && showSeconds) {
+  if (seconds < 60) {
     return `${seconds}s`;
   }
 

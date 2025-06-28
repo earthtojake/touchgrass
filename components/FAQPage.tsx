@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronDown, ChevronUp, X } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
+import { GenericPage } from "@/components/GenericPage";
 import TranslucentCard from "@/components/TranslucentCard";
-import { ButtonPushable } from "@/components/ui/button-pushable";
-import { useIsMobile } from "@/hooks/useIsMobile";
 
 interface FAQItem {
   question: string;
@@ -76,7 +75,6 @@ function FAQItem({
 
 export function FAQPage({ onClose }: { onClose: () => void }) {
   const [openItems, setOpenItems] = useState<Set<number>>(new Set());
-  const isMobile = useIsMobile();
 
   const toggleItem = (index: number) => {
     const newOpenItems = new Set(openItems);
@@ -89,45 +87,21 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="fixed top-0 left-0 bottom-0 right-0 flex justify-center items-center">
-      <TranslucentCard
-        isFullScreen={isMobile}
-        className="p-4 w-full md:max-w-[600px] h-full md:max-h-[700px] flex flex-col backdrop-blur-lg"
-      >
-        <div className="flex items-center justify-between">
-          <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
-            Help
-          </h1>
-          <ButtonPushable className="mt-2" onClick={onClose}>
-            <X className="w-6 h-6" />
-          </ButtonPushable>
-        </div>
-
-        <div
-          className="h-fit flex-grow overflow-y-auto"
-          style={{
-            maskImage:
-              "linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 24px), transparent 100%)",
-            WebkitMaskImage:
-              "linear-gradient(to bottom, transparent 0px, black 24px, black calc(100% - 24px), transparent 100%)",
-          }}
-        >
-          <div className="space-y-2 py-6">
-            {faqData.map((item, index) => (
-              <FAQItem
-                key={index}
-                item={item}
-                isOpen={openItems.has(index)}
-                onToggle={() => toggleItem(index)}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* <div className="text-center text-sm text-gray-300 pt-4">
-          <p>Still have questions? Feel free to reach out to us!</p>
-        </div> */}
-      </TranslucentCard>
-    </div>
+    <GenericPage
+      title="Help"
+      onClose={onClose}
+      width={600}
+      height={700}
+      className="space-y-2"
+    >
+      {faqData.map((item, index) => (
+        <FAQItem
+          key={index}
+          item={item}
+          isOpen={openItems.has(index)}
+          onToggle={() => toggleItem(index)}
+        />
+      ))}
+    </GenericPage>
   );
 }

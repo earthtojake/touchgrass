@@ -19,6 +19,13 @@ export function validateUsername(username: string): {
     };
   }
 
+  if (trimmedUsername.length < 3) {
+    return {
+      isValid: false,
+      error: "Username must be at least 3 characters",
+    };
+  }
+
   // Check length (max 16 characters)
   if (trimmedUsername.length > 16) {
     return {
