@@ -42,7 +42,7 @@ export default function HomePage({
         <div className="flex gap-4">
           {/* Last Session */}
           <TranslucentCard className="flex flex-col items-center justify-center flex-1">
-            <span className="text-lg">Last Session</span>
+            <span className="text-lg">Last Time</span>
             <span className="text-2xl ">
               {isLoading
                 ? "..."
@@ -53,7 +53,7 @@ export default function HomePage({
           </TranslucentCard>
           {/* Longest */}
           <TranslucentCard className="flex flex-col items-center justify-center flex-1">
-            <span className="text-lg">Longest Session</span>
+            <span className="text-lg">Longest Time</span>
             <span className="text-2xl flex items-center gap-1">
               {isLoading ? (
                 "..."

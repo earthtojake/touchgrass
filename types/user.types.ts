@@ -3,4 +3,5 @@ export interface UserInfo {
   lastDuration: number;
   longestDuration: number;
   username?: string | null;
+  isPublic: boolean;
 }

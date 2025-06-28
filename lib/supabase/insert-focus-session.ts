@@ -90,6 +90,7 @@ export async function insertFocusSession(durationSeconds: number) {
         last_session: focusSessionData.id,
         longest_session: focusSessionData.id,
         total_duration: focusSessionData.duration,
+        is_public: false,
         updated_at: new Date().toISOString(),
         created_at: new Date().toISOString(),
       });
@@ -107,6 +108,7 @@ export async function insertFocusSession(durationSeconds: number) {
       };
 
       if (
+        !userRow.data.longest_session_row ||
         focusSessionData.duration > userRow.data.longest_session_row.duration
       ) {
         userUpdates.longest_session = focusSessionData.id;

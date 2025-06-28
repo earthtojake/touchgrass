@@ -49,9 +49,10 @@ export async function fetchUserInfo(): Promise<UserInfo | null> {
 
     return {
       totalDuration: userRow.total_duration,
-      lastDuration: userRow.last_session_row.duration,
-      longestDuration: userRow.longest_session_row.duration,
+      lastDuration: userRow.last_session_row?.duration ?? 0,
+      longestDuration: userRow.longest_session_row?.duration ?? 0,
       username: userRow.username,
+      isPublic: !!userRow.is_public,
     };
   } catch (error) {
     console.error("Error in getFocusStats:", error);

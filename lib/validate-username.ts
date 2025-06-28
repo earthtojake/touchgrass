@@ -28,11 +28,11 @@ export function validateUsername(username: string): {
   }
 
   // Check if only alphanumeric characters using regex
-  const alphanumericRegex = /^[a-zA-Z0-9]+$/;
+  const alphanumericRegex = /^[a-zA-Z0-9-]+$/;
   if (!alphanumericRegex.test(trimmedUsername)) {
     return {
       isValid: false,
-      error: "Username can only contain letters and numbers",
+      error: "Username can only contain letters, numbers, and dashes",
     };
   }
 

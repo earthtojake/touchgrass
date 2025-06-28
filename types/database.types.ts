@@ -39,8 +39,10 @@ export type Database = {
       users: {
         Row: {
           created_at: string
-          last_session: number
-          longest_session: number
+          daily_streak: number | null
+          is_public: boolean | null
+          last_session: number | null
+          longest_session: number | null
           total_duration: number
           updated_at: string
           user_id: string
@@ -48,8 +50,10 @@ export type Database = {
         }
         Insert: {
           created_at?: string
-          last_session: number
-          longest_session: number
+          daily_streak?: number | null
+          is_public?: boolean | null
+          last_session?: number | null
+          longest_session?: number | null
           total_duration: number
           updated_at: string
           user_id: string
@@ -57,8 +61,10 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          last_session?: number
-          longest_session?: number
+          daily_streak?: number | null
+          is_public?: boolean | null
+          last_session?: number | null
+          longest_session?: number | null
           total_duration?: number
           updated_at?: string
           user_id?: string
@@ -86,7 +92,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_total_leaderboard: {
+        Args: { timeframe_param?: string; limit_count?: number }
+        Returns: {
+          user_id: string
+          username: string
+          total_duration: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

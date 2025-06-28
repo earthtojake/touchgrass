@@ -4,16 +4,14 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo } from "react";
 
 import {
-  fetchLongestLeaderboard,
-  LongestLeaderboardEntry,
-} from "@/lib/supabase/fetch-longest-leaderboard";
-import {
-  fetchTotalLeaderboard,
-  TotalLeaderboardEntry,
-} from "@/lib/supabase/fetch-total-leaderboard";
+  fetchLeaderboard,
+  LeaderboardEntry,
+  LeaderboardTimeframe,
+  LeaderboardType,
+} from "@/lib/supabase/fetch-leaderboard";
 
 interface UseLeaderboardReturn {
-  leaderboard?: LongestLeaderboardEntry[] | TotalLeaderboardEntry[] | null;
+  leaderboard?: LeaderboardEntry[] | null;
   isLoading: boolean;
   refetch: () => void;
   error?: Error | null;
@@ -22,7 +20,8 @@ interface UseLeaderboardReturn {
 const LIMIT = 50;
 
 export function useLeaderboard(
-  type: "total" | "longest"
+  type: LeaderboardType,
+  timeframe: LeaderboardTimeframe
 ): UseLeaderboardReturn {
   const {
     data: leaderboard,
@@ -30,15 +29,8 @@ export function useLeaderboard(
     refetch,
     error,
   } = useQuery({
-    queryKey: ["leaderboard", type],
-    queryFn: async () => {
-      switch (type) {
-        case "longest":
-          return await fetchLongestLeaderboard(LIMIT);
-        case "total":
-          return await fetchTotalLeaderboard(LIMIT);
-      }
-    },
+    queryKey: ["leaderboard", type, timeframe],
+    queryFn: () => fetchLeaderboard(type, timeframe, LIMIT),
     staleTime: 1000 * 60 * 2, // 2 minutes
     retry: 2,
   });

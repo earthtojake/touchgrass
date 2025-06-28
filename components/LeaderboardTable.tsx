@@ -1,16 +1,15 @@
-import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { formatDuration } from "@/lib/format-duration";
+import {
+  LeaderboardEntry,
+  LeaderboardType,
+} from "@/lib/supabase/fetch-leaderboard";
 
 type Props = {
-  type: "longest" | "total";
+  type: LeaderboardType;
+  data: LeaderboardEntry[];
 };
 
-export function Leaderboard({ type }: Props) {
-  const { leaderboard, isLoading, error } = useLeaderboard(type);
-
-  if (isLoading) return <div className="py-2 px-4">Loading...</div>;
-  if (error) return <div className="py-2 px-4">Error: {error.message}</div>;
-
+export function LeaderboardTable({ data, type }: Props) {
   return (
     <div className="w-full">
       <table className="w-full text-white">
@@ -18,12 +17,12 @@ export function Leaderboard({ type }: Props) {
           <tr className="border-b border-[#18320f]">
             <th className="text-left py-2 px-4 font-normal">Rank</th>
             <th className="text-right py-2 px-4 font-normal">
-              {type === "total" ? "Total Time" : "Longest Session"}
+              {type === "total" ? "Total Time" : "Longest Time"}
             </th>
           </tr>
         </thead>
         <tbody>
-          {leaderboard?.map((entry, index) => (
+          {data?.map((entry, index) => (
             <tr key={entry.userId} className="border-b border-[#18320f]">
               <td className="py-2 px-4">
                 #{index + 1} {entry.username}
