@@ -29,7 +29,7 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           touched grass for
         </p>
         <p className="text-8xl md:text-9xl rounded-sm px-2">
-          {formatDuration(currentFocusSeconds, true)}
+          {formatDuration(currentFocusSeconds)}
         </p>
         {/* <div className="flex flex-col items-center"> */}
         <p className="text-lg md:text-2xl rounded-sm px-2 md:w-auto w-[240px]">
