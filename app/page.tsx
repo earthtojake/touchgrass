@@ -217,9 +217,18 @@ export default function Home() {
     setIsFAQOpen(true);
   }, []);
 
+  const handleManualEndFocus = useCallback(() => {
+    isFocusRef.current = false;
+    setIsFocus(false);
+    endFocus();
+  }, [endFocus]);
+
   return isFocus ? (
     // Focus mode screen
-    <FocusPage currentFocusSeconds={currentFocusSeconds} />
+    <FocusPage
+      currentFocusSeconds={currentFocusSeconds}
+      onEndFocus={handleManualEndFocus}
+    />
   ) : (
     <>
       <VideoBackground />

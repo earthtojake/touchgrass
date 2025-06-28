@@ -1,19 +1,26 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { formatDuration } from "@/lib/format-duration";
 
+import Dialog from "./Dialog";
 import FocusCanvas from "./FocusCanvas";
+import { ButtonPushable } from "./ui/button-pushable";
 
 interface FocusPageProps {
   currentFocusSeconds: number;
+  onEndFocus: () => void;
 }
 
-export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
+export default function FocusPage({
+  currentFocusSeconds,
+  onEndFocus,
+}: FocusPageProps) {
   const isMobile = useIsMobile();
   const containerRef = useRef<HTMLDivElement>(null);
+  const [isEnding, setIsEnding] = useState(false);
 
   return (
     <div
@@ -31,7 +38,6 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
         <p className="text-8xl md:text-9xl rounded-sm px-2">
           {formatDuration(currentFocusSeconds)}
         </p>
-        {/* <div className="flex flex-col items-center"> */}
         <p className="text-lg md:text-2xl rounded-sm px-2 md:w-auto w-[240px]">
           if you leave this tab or lock your {isMobile ? "phone" : "device"},
           your session ends
@@ -40,8 +46,31 @@ export default function FocusPage({ currentFocusSeconds }: FocusPageProps) {
           your {isMobile ? "phone" : "device"} will not lock while you are on
           this screen
         </p>
-        {/* </div> */}
+        <ButtonPushable
+          variant="gray"
+          size="sm"
+          className="pointer-events-auto"
+          onClick={() => setIsEnding(true)}
+        >
+          end
+        </ButtonPushable>
       </div>
+      <Dialog
+        title="Life's brightest pixels are painted outside"
+        isOpen={isEnding}
+        onClose={() => setIsEnding(false)}
+        variant="gray"
+      >
+        <p>Are you sure you want to end your session?</p>
+        <div className="flex gap-x-4 justify-end">
+          <ButtonPushable size="sm" onClick={() => setIsEnding(false)}>
+            continue touching grass
+          </ButtonPushable>
+          <ButtonPushable size="sm" variant="destructive" onClick={onEndFocus}>
+            end
+          </ButtonPushable>
+        </div>
+      </Dialog>
     </div>
   );
 }
