@@ -74,7 +74,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
               }
             }}
             variant="primary"
-            className="w-full"
+            className="w-full mb-4"
           >
             Join Leaderboard
           </ButtonPushable>
