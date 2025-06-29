@@ -243,6 +243,7 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
         onClose={() => setIsSignInDialogOpen(false)}
         onSuccess={() => {
           setIsSignInDialogOpen(false);
+          onClose();
         }}
       />
 
