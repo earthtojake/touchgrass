@@ -95,10 +95,10 @@ export default function FocusRing({
           cx={config.width / 2}
           cy={config.height / 2}
           r={radius}
-          stroke="#374151"
+          stroke="#6a7282"
           strokeWidth={config.strokeWidth}
           fill="transparent"
-          className="opacity-30"
+          className="opacity-50"
         />
         {/* Progress circle */}
         <circle

@@ -41,7 +41,7 @@ export default function FocusPage({
           <p className="text-8xl md:text-9xl rounded-sm px-2">
             {formatDuration(currentFocusSeconds)}
           </p>
-          <div className="h-2 bg-gray-500/20 w-[240px] relative rounded-sm overflow-hidden mb-6">
+          <div className="h-2 bg-gray-500/40 w-[240px] relative rounded-sm overflow-hidden mb-6">
             <div
               className={`bg-gray-500 h-full absolute left-0`}
               style={{ width: `${weeklyGoalProgress * 100}%` }}
