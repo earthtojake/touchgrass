@@ -119,8 +119,11 @@ const AccountSignedIn = ({
       ) : null}
 
       <div className="flex items-center justify-between gap-x-4">
-        <p className="text-xl">Weekly Goal</p>
-        <div className="flex-1 flex items-center justify-end gap-x-4">
+        <div className="flex-shrink">
+          <p className="text-xl">Weekly Goal</p>
+          <p className="text-sm text-gray-400">resets on monday</p>
+        </div>
+        <div className="flex-grow flex items-center justify-end gap-x-4">
           <p className="text-xl">{formatDuration(user.weeklyGoal)}</p>
           <Slider
             className="flex-1 max-w-[180px]"
@@ -205,7 +208,7 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
         title="Account"
         onClose={onClose}
         width={450}
-        height={450}
+        height={475}
         className="space-y-6"
       >
         {isCreated ? (

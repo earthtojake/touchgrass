@@ -9,8 +9,8 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
 interface GenericPageProps {
-  title: string;
-  subtitle?: string;
+  title: React.ReactNode;
+  subtitle?: React.ReactNode;
   onClose: () => void;
   children?: React.ReactNode | null;
   width: number;
@@ -55,7 +55,7 @@ export function GenericPage({
           </ButtonPushable>
         </div>
 
-        {subtitle && <h2 className="text-xl">{subtitle}</h2>}
+        {subtitle && <h2 className="text-2xl mt-2">{subtitle}</h2>}
 
         <div
           className="h-fit flex-grow overflow-y-auto"

@@ -55,7 +55,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
             : globalDurationError
             ? "Error"
             : formatDuration(globalDuration ?? 0)
-        } global time spent touching grass`}
+        } spent touching grass`}
         onClose={onClose}
         width={500}
         height={700}

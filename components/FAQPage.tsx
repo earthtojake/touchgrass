@@ -15,27 +15,37 @@ const faqData: FAQItem[] = [
   {
     question: "What is touchgrass.fm?",
     answer:
-      "touchgrass.fm is a simple web app that encourages you to stay off your phone and be present. You can use it while you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
+      "touchgrass.fm is a simple web app that helps you use your phone less and be present in the moment. You can use it while you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
   },
   {
     question: "How does it work?",
     answer:
-      "touchgrass.fm works by tracking intentional 'sessions' of time spent off your phone. To start a session, press the 'Start' button on the home page. A timer will begin counting up on the focus screen with a dark background. Your session ends when you navigate away from the focus screen by switching to another tab or app, indicating you were distracted or need to use your device again. <u>Your focus session also ends when you lock your device.</u>",
+      "touchgrass.fm works by tracking intentional time spent off your phone. When you press the 'Start' button on the home page, you are taken to the focus screen and a timer begins counting up. If you navigate away from the focus screen, e.g. by switching to another tab or app to use your phone, the timer stops. Your goal is to stay on the focus screen for as long as possible.",
   },
   {
     question: "When should I use it?",
     answer:
-      "You should use touchgrass.fm when you want to be present, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're sleeping, since your device will remain active and unlocked during a session.",
+      "You should use touchgrass.fm when you want to be present, e.g. during a date or a social gathering, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're already away from your phone, e.g. while you are sleeping.",
   },
   {
-    question: "Why does my device stay unlocked during a session?",
+    question: "Why does my device need to be unlocked on the focus screen?",
     answer:
-      "Your device needs to remain unlocked during a session so that the web app can accurately track the amount of time you spent off your phone. The web app uses the WakeLock API to keep your device awake and unlocked. The focus screen also uses a dark background to minimize battery drain and disables touch events to avoid unintentional interactions with the screen. This means you can safely put your unlocked phone in your pocket or face-down on a table during a session.",
+      "Your device needs to remain unlocked so that the app can accurately track the time you spend on the focus screen. The focus screen uses the WakeLock API to keep your device awake and unlocked. It also has a dark background to minimize battery drain and disables touch events to avoid unintentional interactions with the screen. You can safely put your unlocked phone in your pocket or face-down on a table while on the focus screen.",
   },
   {
     question: "What devices are supported?",
     answer:
       "touchgrass.fm works on all devices that support web browsers, including desktop computers, laptops, tablets, and smartphones. It's a web app that runs in your browser, so you can use it on any device with a modern web browser.",
+  },
+  {
+    question: "How do I save my progress?",
+    answer:
+      "By default, your account is anonymous and tied to your browser. If you sign out orclear your browser's cookies, your account will be deleted. You can save your progress across devices by creating a username and password on the account page.",
+  },
+  {
+    question: "What is my weekly goal?",
+    answer:
+      "Your weekly goal is the total amount of time you want to spend intentionally away from your phone each week. The week resets every Monday at midnight. You can customize your goal at any time on the account page.",
   },
 ];
 
@@ -89,9 +99,15 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
   return (
     <GenericPage
       title="Help"
+      subtitle={
+        <span className="italic">
+          &quot;A few hours spent away from the phone every week is good for the
+          soul&quot;
+        </span>
+      }
       onClose={onClose}
       width={600}
-      height={700}
+      height={750}
       className="space-y-2"
     >
       {faqData.map((item, index) => (
