@@ -123,7 +123,7 @@ const AccountSignedIn = ({
         <div className="flex-1 flex items-center justify-end gap-x-4">
           <p className="text-xl">{formatDuration(user.weeklyGoal)}</p>
           <Slider
-            className="flex-1 max-w-[130px]"
+            className="flex-1 max-w-[180px]"
             value={weeklyGoalValue}
             min={MIN_WEEKLY_GOAL_SECONDS}
             max={MAX_WEEKLY_GOAL_SECONDS}
@@ -204,7 +204,7 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
       <GenericPage
         title="Account"
         onClose={onClose}
-        width={400}
+        width={450}
         height={450}
         className="space-y-6"
       >
