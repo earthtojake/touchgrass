@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  BadgeQuestionMark,
-  MountainSnow,
-  Sprout,
-  Trophy,
-  UserCircle,
-} from "lucide-react";
+import { BadgeQuestionMark, Sprout, Trophy, UserCircle } from "lucide-react";
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
@@ -28,8 +22,10 @@ export default function HomePage({
   onOpenFAQ,
   onOpenAccount,
 }: HomePageProps) {
-  const { user, isCreated, isLoading, error } = useUser();
-  // const { streak, isLoading: streakLoading, error: streakError } = useStreak();
+  const { user, isAuthenticated, isLoading, error } = useUser();
+
+  const weeklyGoalProgress =
+    user && user.weeklyGoal > 0 ? user.weeklyDuration / user.weeklyGoal : 0;
 
   return (
     <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-16 overflow-y-auto">
@@ -47,70 +43,69 @@ export default function HomePage({
           Start
         </ButtonPushable>
 
-        <div className="flex gap-4">
-          {/* Last Session */}
-          <TranslucentCard className="flex flex-col items-center justify-center flex-1">
-            <span className="text-lg">Last Time</span>
-            <span className="text-2xl ">
-              {isLoading
-                ? "..."
-                : error
-                ? "Error"
-                : formatDuration(user?.lastDuration ?? 0)}
-            </span>
-          </TranslucentCard>
-          {/* Longest */}
-          <TranslucentCard className="flex flex-col items-center justify-center flex-1">
-            <span className="text-lg">Longest Time</span>
-            <span className="text-2xl flex items-center gap-1">
-              {isLoading ? (
-                "..."
-              ) : error ? (
-                "Error"
-              ) : (
-                <>
-                  <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
-                  {formatDuration(user?.longestDuration ?? 0)}
-                </>
-              )}
-            </span>
-          </TranslucentCard>
-        </div>
-        {/* Total (spans both columns) */}
-        <TranslucentCard className="flex items-center justify-between w-full">
-          <span className="text-2xl">Total Grass Time</span>
-          <span className="text-2xl flex items-center gap-2">
-            {isLoading ? (
-              "..."
-            ) : error ? (
-              "Error"
-            ) : (
-              <>
-                {isCreated && (
-                  <MountainSnow className="w-5 h-5 text-white opacity-50" />
-                )}
-                {formatDuration(user?.totalDuration ?? 0)}
-              </>
-            )}
-          </span>
-        </TranslucentCard>
-
-        {/* Streak */}
-        {/* <TranslucentCard className="flex items-center justify-between w-full">
-          <span className="text-2xl">Streak</span>
-          <span className="text-2xl flex items-center gap-2">
-            {streakLoading ? (
-              "..."
-            ) : streakError || streak === null || streak === undefined ? (
-              "0 days"
-            ) : (
-              <>
-                <Flame className="w-5 h-5 text-white opacity-50" />
-                {streak} {streak === 1 ? "day" : "days"}
-              </>
-            )}
-          </span>
-        </TranslucentCard> */}
+        {isAuthenticated ? (
+          <>
+            <div className="flex gap-4">
+              {/* Last Session */}
+              <TranslucentCard className="flex flex-col items-center justify-center flex-1">
+                <span className="text-lg">Last Time</span>
+                <span className="text-2xl ">
+                  {isLoading
+                    ? "..."
+                    : error
+                    ? "Error"
+                    : formatDuration(user?.lastDuration ?? 0)}
+                </span>
+              </TranslucentCard>
+              {/* Longest */}
+              <TranslucentCard className="flex flex-col items-center justify-center flex-1">
+                <span className="text-lg">Longest Time</span>
+                <span className="text-2xl flex items-center gap-1">
+                  {isLoading ? (
+                    "..."
+                  ) : error ? (
+                    "Error"
+                  ) : (
+                    <>
+                      <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
+                      {formatDuration(user?.longestDuration ?? 0)}
+                    </>
+                  )}
+                </span>
+              </TranslucentCard>
+            </div>
+            {/* Total (spans both columns) */}
+            <TranslucentCard className="flex flex-col gap-y-1 pb-2">
+              <div className="flex items-center justify-between w-full">
+                <span className="text-2xl">Weekly Time</span>
+                <span className="flex items-end">
+                  {isLoading ? (
+                    <span className="text-2xl">...</span>
+                  ) : error ? (
+                    <span className="text-2xl">Error</span>
+                  ) : (
+                    <>
+                      <span className="text-2xl">
+                        {formatDuration(user?.weeklyDuration ?? 0)}
+                      </span>
+                    </>
+                  )}
+                </span>
+              </div>
+              <div className="flex items-center justify-between w-full gap-x-2">
+                <div className="h-2 bg-white/20 flex-1 relative rounded-sm overflow-hidden">
+                  <div
+                    className={`bg-white h-full absolute left-0 transition-all duration-200 ease-in-out`}
+                    style={{ width: `${weeklyGoalProgress * 100}%` }}
+                  />
+                </div>
+                <span className="text-white/70 mb-0.5">
+                  {formatDuration(user?.weeklyGoal ?? 0)}
+                </span>
+              </div>
+            </TranslucentCard>
+          </>
+        ) : null}
 
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 

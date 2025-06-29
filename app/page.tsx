@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { ensureAnonymousAuth } from "@/lib/supabase/ensure-anonymous-auth";
 import { insertFocusSession } from "@/lib/supabase/insert-focus-session";
+import { getStartOfLastWeek } from "@/lib/utils";
 
 export default function Home() {
   const isFocusRef = useRef(false);
@@ -114,11 +115,19 @@ export default function Home() {
     }
 
     if (user) {
+      // Check if this session falls within the current week
+      const startOfLastWeek = getStartOfLastWeek();
+      const now = new Date();
+      const isThisWeek = now >= startOfLastWeek;
+
       // optimistically update stats
       update({
         totalDuration: (user?.totalDuration ?? 0) + durationSecs,
         lastDuration: durationSecs,
         longestDuration: Math.max(user?.longestDuration ?? 0, durationSecs),
+        weeklyDuration: isThisWeek
+          ? (user?.weeklyDuration ?? 0) + durationSecs
+          : user?.weeklyDuration ?? 0,
       });
     }
 
@@ -223,11 +232,17 @@ export default function Home() {
     endFocus();
   }, [endFocus]);
 
+  const weeklyGoalProgress =
+    user && user.weeklyGoal > 0
+      ? (user.weeklyDuration + currentFocusSeconds) / user.weeklyGoal
+      : 0;
+
   return isFocus ? (
     // Focus mode screen
     <FocusPage
       currentFocusSeconds={currentFocusSeconds}
       onEndFocus={handleManualEndFocus}
+      weeklyGoalProgress={weeklyGoalProgress}
     />
   ) : (
     <>

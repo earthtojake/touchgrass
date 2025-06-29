@@ -1,15 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 
 import { GenericPage } from "@/components/GenericPage";
+import {
+  MAX_WEEKLY_GOAL_SECONDS,
+  MIN_WEEKLY_GOAL_SECONDS,
+  WEEKLY_GOAL_INTERVAL_SECONDS,
+} from "@/configs/focus-session";
 import { useUser } from "@/hooks/useUser";
+import { formatDuration } from "@/lib/format-duration";
 import { setIsPublic } from "@/lib/supabase/set-is-public";
+import { setWeeklyGoal } from "@/lib/supabase/set-weekly-goal";
 import { signOut } from "@/lib/supabase/sign-out";
 
+import ConfirmSignOutDialog from "./ConfirmSignOutDialog";
 import PasswordDialog from "./PasswordDialog";
 import SignInDialog from "./SignInDialog";
 import { ButtonPushable } from "./ui/button-pushable";
+import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import UsernameDialog from "./UsernameDialog";
 
@@ -39,6 +48,13 @@ const AccountSignedIn = ({
   onSignOut: () => void;
 }) => {
   const { user, session, update } = useUser();
+
+  const weeklyGoalValue = useMemo(
+    () => [user?.weeklyGoal ?? 0],
+    [user?.weeklyGoal]
+  );
+
+  const setWeeklyGoalTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   if (!user) return null;
 
@@ -102,14 +118,38 @@ const AccountSignedIn = ({
         </div>
       ) : null}
 
-      {!isAnonymous ? (
-        <>
-          <div className="h-[1px] w-full bg-[#18320f]" />
-          <ButtonPushable variant="gray" onClick={onSignOut}>
-            sign out
-          </ButtonPushable>
-        </>
-      ) : null}
+      <div className="flex items-center justify-between gap-x-4">
+        <p className="text-xl">Weekly Goal</p>
+        <div className="flex-1 flex items-center justify-end gap-x-4">
+          <p className="text-xl">{formatDuration(user.weeklyGoal)}</p>
+          <Slider
+            className="flex-1 max-w-[130px]"
+            value={weeklyGoalValue}
+            min={MIN_WEEKLY_GOAL_SECONDS}
+            max={MAX_WEEKLY_GOAL_SECONDS}
+            step={WEEKLY_GOAL_INTERVAL_SECONDS}
+            onValueChange={(value) => {
+              const val = value[0];
+              if (val) {
+                update({ weeklyGoal: val });
+                if (setWeeklyGoalTimeoutRef.current) {
+                  clearTimeout(setWeeklyGoalTimeoutRef.current);
+                }
+                setWeeklyGoalTimeoutRef.current = setTimeout(() => {
+                  setWeeklyGoal(val);
+                  console.debug("setWeeklyGoal", val);
+                  setWeeklyGoalTimeoutRef.current = null;
+                }, 1000);
+              }
+            }}
+          />
+        </div>
+      </div>
+
+      <div className="h-[1px] w-full bg-[#18320f]" />
+      <ButtonPushable variant="gray" onClick={onSignOut}>
+        sign out
+      </ButtonPushable>
     </>
   );
 };
@@ -133,11 +173,31 @@ const AccountSignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
 };
 
 export function AccountPage({ onClose }: { onClose: () => void }) {
-  const { isCreated } = useUser();
+  const { isCreated, session } = useUser();
+
+  const isAnonymous = !!session?.user.is_anonymous;
 
   const [isUsernameDialogOpen, setIsUsernameDialogOpen] = useState(false);
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = useState(false);
   const [isSignInDialogOpen, setIsSignInDialogOpen] = useState(false);
+  const [isConfirmSignOutDialogOpen, setIsConfirmSignOutDialogOpen] =
+    useState(false);
+
+  const handleConfirmSignOut = useCallback(() => {
+    setIsConfirmSignOutDialogOpen(false);
+    signOut();
+    onClose();
+  }, [onClose]);
+
+  const handleSignOut = useCallback(() => {
+    if (isAnonymous) {
+      // show dialog to confirm sign out
+      setIsConfirmSignOutDialogOpen(true);
+    } else {
+      // sign out immediately
+      handleConfirmSignOut();
+    }
+  }, [isAnonymous, handleConfirmSignOut]);
 
   return (
     <>
@@ -145,17 +205,14 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
         title="Account"
         onClose={onClose}
         width={400}
-        height={400}
+        height={450}
         className="space-y-6"
       >
         {isCreated ? (
           <AccountSignedIn
             onPasswordDialogOpen={() => setIsPasswordDialogOpen(true)}
             onUsernameDialogOpen={() => setIsUsernameDialogOpen(true)}
-            onSignOut={() => {
-              signOut();
-              onClose();
-            }}
+            onSignOut={handleSignOut}
           />
         ) : (
           <AccountSignedOut onSignIn={() => setIsSignInDialogOpen(true)} />
@@ -184,6 +241,12 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
         onSuccess={() => {
           setIsSignInDialogOpen(false);
         }}
+      />
+
+      <ConfirmSignOutDialog
+        isOpen={isConfirmSignOutDialogOpen}
+        onClose={() => setIsConfirmSignOutDialogOpen(false)}
+        onConfirm={handleConfirmSignOut}
       />
     </>
   );

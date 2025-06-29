@@ -11,11 +11,13 @@ import { ButtonPushable } from "./ui/button-pushable";
 
 interface FocusPageProps {
   currentFocusSeconds: number;
+  weeklyGoalProgress: number;
   onEndFocus: () => void;
 }
 
 export default function FocusPage({
   currentFocusSeconds,
+  weeklyGoalProgress,
   onEndFocus,
 }: FocusPageProps) {
   const isMobile = useIsMobile();
@@ -45,13 +47,19 @@ export default function FocusPage({
       {isMobile && <FocusCanvas containerRef={containerRef} />}
 
       {/* Text with black background for visibility */}
-      <div className="text-gray-500 text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10 pointer-events-none select-none">
+      <div className="text-gray-500 mt-8 text-center flex flex-col items-center gap-y-4 px-6 py-4 rounded-lg z-10 pointer-events-none select-none">
         <p className="text-4xl md:text-5xl rounded-sm px-2">
           touched grass for
         </p>
         <p className="text-8xl md:text-9xl rounded-sm px-2">
           {formatDuration(currentFocusSeconds)}
         </p>
+        <div className="h-2 bg-gray-500/20 w-[240px] relative rounded-sm overflow-hidden mb-6">
+          <div
+            className={`bg-gray-500 h-full absolute left-0`}
+            style={{ width: `${weeklyGoalProgress * 100}%` }}
+          />
+        </div>
         <p className="text-lg md:text-2xl rounded-sm px-2 md:w-auto w-[240px]">
           if you leave this tab or lock your {isMobile ? "phone" : "device"},
           your session ends

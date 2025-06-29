@@ -39,7 +39,6 @@ export type Database = {
       users: {
         Row: {
           created_at: string
-          daily_streak: number | null
           is_public: boolean | null
           last_session: number | null
           longest_session: number | null
@@ -47,10 +46,10 @@ export type Database = {
           updated_at: string
           user_id: string
           username: string | null
+          weekly_goal: number | null
         }
         Insert: {
           created_at?: string
-          daily_streak?: number | null
           is_public?: boolean | null
           last_session?: number | null
           longest_session?: number | null
@@ -58,10 +57,10 @@ export type Database = {
           updated_at: string
           user_id: string
           username?: string | null
+          weekly_goal?: number | null
         }
         Update: {
           created_at?: string
-          daily_streak?: number | null
           is_public?: boolean | null
           last_session?: number | null
           longest_session?: number | null
@@ -69,6 +68,7 @@ export type Database = {
           updated_at?: string
           user_id?: string
           username?: string | null
+          weekly_goal?: number | null
         }
         Relationships: [
           {

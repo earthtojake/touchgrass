@@ -21,11 +21,11 @@ import UsernameDialog from "./UsernameDialog";
 export function LeaderboardPage({ onClose }: { onClose: () => void }) {
   const [type, setType] = useLocalStorage<LeaderboardType>(
     "touchgrass-leaderboard-type",
-    "longest"
+    "total"
   );
   const [timeframe, setTimeframe] = useLocalStorage<LeaderboardTimeframe>(
     "touchgrass-leaderboard-timeframe",
-    "all"
+    "week"
   );
 
   const { leaderboard, isLoading, error, refetch } = useLeaderboard(
