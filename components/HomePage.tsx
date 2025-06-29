@@ -1,6 +1,12 @@
 "use client";
 
-import { BadgeQuestionMark, Sprout, Trophy, UserCircle } from "lucide-react";
+import {
+  BadgeQuestionMark,
+  Check,
+  Sprout,
+  Trophy,
+  UserCircle,
+} from "lucide-react";
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
@@ -67,7 +73,7 @@ export default function HomePage({
                     "Error"
                   ) : (
                     <>
-                      <Sprout className="w-6 h-6 text-green-600 ml-[-24px]" />
+                      <Sprout className="w-6 h-6 text-green-400 ml-[-24px]" />
                       {formatDuration(user?.longestDuration ?? 0)}
                     </>
                   )}
@@ -99,7 +105,14 @@ export default function HomePage({
                     style={{ width: `${weeklyGoalProgress * 100}%` }}
                   />
                 </div>
-                <span className="text-white/70 mb-0.5">
+                <span
+                  className={`${
+                    weeklyGoalProgress >= 1 ? "text-white" : "text-white/70"
+                  } mb-0.5 flex items-center gap-x-1`}
+                >
+                  {weeklyGoalProgress >= 1 ? (
+                    <Check className="w-4 h-4 text-green-400" />
+                  ) : null}
                   {formatDuration(user?.weeklyGoal ?? 0)}
                 </span>
               </div>

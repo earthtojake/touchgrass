@@ -10,6 +10,7 @@ import { cn } from "@/lib/utils";
 
 interface GenericPageProps {
   title: string;
+  subtitle?: string;
   onClose: () => void;
   children?: React.ReactNode | null;
   width: number;
@@ -19,6 +20,7 @@ interface GenericPageProps {
 
 export function GenericPage({
   title,
+  subtitle,
   onClose,
   children,
   width,
@@ -52,6 +54,8 @@ export function GenericPage({
             <X className="w-5 h-5" />
           </ButtonPushable>
         </div>
+
+        {subtitle && <h2 className="text-xl">{subtitle}</h2>}
 
         <div
           className="h-fit flex-grow overflow-y-auto"

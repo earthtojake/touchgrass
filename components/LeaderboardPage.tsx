@@ -5,8 +5,10 @@ import { useLocalStorage } from "usehooks-ts";
 
 import { LeaderboardTypeSelect } from "@/components/LeaderboardTypeSelect";
 import { ButtonPushable } from "@/components/ui/button-pushable";
+import { useGlobalDuration } from "@/hooks/useGlobalDuration";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useUser } from "@/hooks/useUser";
+import { formatDuration } from "@/lib/format-duration";
 import {
   LeaderboardTimeframe,
   LeaderboardType,
@@ -37,14 +39,26 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
 
   const { user, update } = useUser();
 
+  const {
+    globalDuration,
+    isLoading: isGlobalDurationLoading,
+    error: globalDurationError,
+  } = useGlobalDuration();
+
   return (
     <>
       <GenericPage
         title="Leaderboard"
+        subtitle={`${
+          isGlobalDurationLoading
+            ? "..."
+            : globalDurationError
+            ? "Error"
+            : formatDuration(globalDuration ?? 0)
+        } global time spent touching grass`}
         onClose={onClose}
         width={500}
         height={700}
-        className="space-y-4"
       >
         {user && !user.isPublic ? (
           <ButtonPushable
@@ -79,7 +93,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
           />
         </div>
 
-        <div className="flex-grow overflow-y-auto">
+        <div className="flex-grow overflow-y-auto mt-4">
           {isLoading ? (
             "Loading..."
           ) : error || !leaderboard ? (
