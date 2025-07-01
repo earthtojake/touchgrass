@@ -1,7 +1,7 @@
 "use server";
 
 import { DEFAULT_WEEKLY_GOAL_SECONDS } from "@/configs/focus-session";
-import { getStartOfLastWeek } from "@/lib/utils";
+import { getStartOfWeek } from "@/lib/get-start-of-week";
 import { UserInfo } from "@/types/user.types";
 
 import { getFocusSessionsDb } from "./get-focus-sessions-db";
@@ -28,7 +28,8 @@ export async function fetchUserInfo(): Promise<UserInfo | null> {
 
   try {
     // Get the start of last week (Monday 12am)
-    const startOfLastWeek = getStartOfLastWeek();
+    const startOfLastWeek = getStartOfWeek();
+    console.log("startOfLastWeek", startOfLastWeek);
 
     // Get user row and weekly sessions in parallel
     const [userRowResult, weeklySessionsResult] = await Promise.all([

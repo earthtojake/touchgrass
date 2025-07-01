@@ -1,11 +1,13 @@
 "use client";
 
+import { CircleAlert } from "lucide-react";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 import { GenericPage } from "@/components/GenericPage";
 import {
   MAX_WEEKLY_GOAL_SECONDS,
   MIN_WEEKLY_GOAL_SECONDS,
+  NUDGE_PASSWORD_SESSION_DURATION_SECONDS,
   WEEKLY_GOAL_INTERVAL_SECONDS,
 } from "@/configs/focus-session";
 import { useUser } from "@/hooks/useUser";
@@ -44,6 +46,12 @@ const AccountSignedIn = ({
 
   const isAnonymous = !!session?.user.is_anonymous;
 
+  const nudgePassword =
+    user &&
+    session &&
+    user.totalDuration >= NUDGE_PASSWORD_SESSION_DURATION_SECONDS &&
+    isAnonymous;
+
   return (
     <>
       <div className="flex items-center justify-between gap-x-4">
@@ -64,7 +72,9 @@ const AccountSignedIn = ({
 
       <div className="flex items-center justify-between gap-x-4 w-full">
         <div className="flex-shrink">
-          <p className="text-xl">Password</p>
+          <p className="text-xl flex items-center gap-x-2">
+            Password{nudgePassword ? <CircleAlert className="w-4 h-4" /> : null}
+          </p>
           {isAnonymous ? (
             <p className="text-sm text-gray-400 max-w-[150px]">
               create a password to recover your account

@@ -3,6 +3,7 @@
 import {
   BadgeQuestionMark,
   CheckCircle,
+  CircleAlert,
   Sprout,
   Trophy,
   UserCircle,
@@ -11,7 +12,10 @@ import { useCallback } from "react";
 
 import TitleText from "@/components/TitleText";
 import { PushButton } from "@/components/ui/push-button";
-import { WEEKLY_GOAL_INTERVAL_SECONDS } from "@/configs/focus-session";
+import {
+  NUDGE_PASSWORD_SESSION_DURATION_SECONDS,
+  WEEKLY_GOAL_INTERVAL_SECONDS,
+} from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
@@ -32,12 +36,20 @@ export default function HomePage({
   onOpenFAQ,
   onOpenAccount,
 }: HomePageProps) {
-  const { user, update, isAuthenticated, isLoading, error } = useUser();
+  const { user, session, update, isAuthenticated, isLoading, error } =
+    useUser();
 
   const isMobile = useIsMobile();
 
   const weeklyGoalProgress =
     user && user.weeklyGoal > 0 ? user.weeklyDuration / user.weeklyGoal : 0;
+
+  const isAnonymous = !!session?.user.is_anonymous;
+  const nudgePassword =
+    user &&
+    session &&
+    user.totalDuration >= NUDGE_PASSWORD_SESSION_DURATION_SECONDS &&
+    isAnonymous;
 
   const handleExtendWeeklyGoal = useCallback(async () => {
     if (user) {
@@ -132,7 +144,10 @@ export default function HomePage({
                     weeklyGoalProgress >= 1 ? "text-green-400" : "text-white/70"
                   } mb-0.5 flex items-center gap-x-2`}
                 >
-                  <span className="flex items-center gap-x-1">
+                  <span
+                    className="flex items-center gap-x-1 cursor-pointer hover:text-white"
+                    onClick={onOpenAccount}
+                  >
                     {weeklyGoalProgress >= 1 ? (
                       <CheckCircle className="w-4 h-4" />
                     ) : null}
@@ -164,8 +179,15 @@ export default function HomePage({
               Help
             </div>
           </PushButton>
-          <PushButton onClick={onOpenAccount}>
-            <UserCircle className="w-5 h-5" />
+          <PushButton
+            onClick={onOpenAccount}
+            variant={nudgePassword ? "primary" : "default"}
+          >
+            {nudgePassword ? (
+              <CircleAlert className="w-5 h-5" />
+            ) : (
+              <UserCircle className="w-5 h-5" />
+            )}
           </PushButton>
         </div>
       </div>
