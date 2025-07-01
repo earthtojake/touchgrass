@@ -29,7 +29,6 @@ export async function fetchUserInfo(): Promise<UserInfo | null> {
   try {
     // Get the start of last week (Monday 12am)
     const startOfLastWeek = getStartOfWeek();
-    console.log("startOfLastWeek", startOfLastWeek);
 
     // Get user row and weekly sessions in parallel
     const [userRowResult, weeklySessionsResult] = await Promise.all([
