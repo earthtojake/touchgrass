@@ -99,12 +99,6 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
   return (
     <GenericPage
       title="Help"
-      subtitle={
-        <span className="italic">
-          &quot;A few hours spent away from the phone every week is good for the
-          soul&quot;
-        </span>
-      }
       onClose={onClose}
       width={600}
       height={750}

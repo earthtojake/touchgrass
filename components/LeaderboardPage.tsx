@@ -49,13 +49,15 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
     <>
       <GenericPage
         title="Leaderboard"
-        subtitle={`${
+        subtitle={
           isGlobalDurationLoading
             ? "..."
             : globalDurationError
             ? "Error"
-            : formatDuration(globalDuration ?? 0)
-        } spent touching grass`}
+            : `${formatDuration(globalDuration ?? 0, {
+                hideMinutes: true,
+              })} spent touching grass`
+        }
         onClose={onClose}
         width={500}
         height={700}

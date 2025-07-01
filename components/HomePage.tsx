@@ -2,17 +2,20 @@
 
 import {
   BadgeQuestionMark,
-  Check,
+  CheckCircle,
   Sprout,
   Trophy,
   UserCircle,
 } from "lucide-react";
+import { useCallback } from "react";
 
 import TitleText from "@/components/TitleText";
 import { PushButton } from "@/components/ui/push-button";
+import { WEEKLY_GOAL_INTERVAL_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
+import { setWeeklyGoal } from "@/lib/supabase/set-weekly-goal";
 
 import TranslucentCard from "./TranslucentCard";
 
@@ -29,12 +32,20 @@ export default function HomePage({
   onOpenFAQ,
   onOpenAccount,
 }: HomePageProps) {
-  const { user, isAuthenticated, isLoading, error } = useUser();
+  const { user, update, isAuthenticated, isLoading, error } = useUser();
 
   const isMobile = useIsMobile();
 
   const weeklyGoalProgress =
     user && user.weeklyGoal > 0 ? user.weeklyDuration / user.weeklyGoal : 0;
+
+  const handleExtendWeeklyGoal = useCallback(async () => {
+    if (user) {
+      const newWeeklyGoal = user.weeklyGoal + WEEKLY_GOAL_INTERVAL_SECONDS;
+      update({ weeklyGoal: newWeeklyGoal });
+      await setWeeklyGoal(newWeeklyGoal);
+    }
+  }, [user, update]);
 
   return (
     <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-8 overflow-y-auto">
@@ -110,19 +121,28 @@ export default function HomePage({
               <div className="flex items-center justify-between w-full gap-x-2">
                 <div className="h-2 bg-white/20 flex-1 relative rounded-sm overflow-hidden">
                   <div
-                    className={`bg-white h-full absolute left-0 transition-all duration-200 ease-in-out`}
+                    className={`${
+                      weeklyGoalProgress >= 1 ? "bg-green-400" : "bg-white"
+                    } h-full absolute left-0 transition-all duration-200 ease-in-out`}
                     style={{ width: `${weeklyGoalProgress * 100}%` }}
                   />
                 </div>
                 <span
                   className={`${
-                    weeklyGoalProgress >= 1 ? "text-white" : "text-white/70"
-                  } mb-0.5 flex items-center gap-x-1`}
+                    weeklyGoalProgress >= 1 ? "text-green-400" : "text-white/70"
+                  } mb-0.5 flex items-center gap-x-2`}
                 >
+                  <span className="flex items-center gap-x-1">
+                    {weeklyGoalProgress >= 1 ? (
+                      <CheckCircle className="w-4 h-4" />
+                    ) : null}
+                    {formatDuration(user?.weeklyGoal ?? 0)}
+                  </span>
                   {weeklyGoalProgress >= 1 ? (
-                    <Check className="w-4 h-4 text-green-400" />
+                    <PushButton size="sm" onClick={handleExtendWeeklyGoal}>
+                      extend
+                    </PushButton>
                   ) : null}
-                  {formatDuration(user?.weeklyGoal ?? 0)}
                 </span>
               </div>
             </TranslucentCard>

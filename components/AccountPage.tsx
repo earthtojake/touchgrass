@@ -104,13 +104,13 @@ const AccountSignedIn = ({
 
       <div className="flex items-center justify-between gap-x-4">
         <div className="flex-shrink">
-          <p className="text-xl">Weekly Goal</p>
+          <p className="text-xl">Weekly goal</p>
           <p className="text-sm text-gray-400">resets on monday</p>
         </div>
         <div className="flex-grow flex items-center justify-end gap-x-4">
           <p className="text-xl">{formatDuration(user.weeklyGoal)}</p>
           <Slider
-            className="flex-1 max-w-[180px]"
+            className="flex-1 max-w-[200px]"
             value={weeklyGoalValue}
             min={MIN_WEEKLY_GOAL_SECONDS}
             max={MAX_WEEKLY_GOAL_SECONDS}

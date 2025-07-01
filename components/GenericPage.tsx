@@ -55,7 +55,11 @@ export function GenericPage({
           </PushButton>
         </div>
 
-        {subtitle && <h2 className="text-2xl mt-2">{subtitle}</h2>}
+        {subtitle && (
+          <p className="text-3xl text-white [text-stroke:1px_#18320f] [-webkit-text-stroke:1px_#18320f]">
+            {subtitle}
+          </p>
+        )}
 
         <div
           className="h-fit flex-grow overflow-y-auto"
