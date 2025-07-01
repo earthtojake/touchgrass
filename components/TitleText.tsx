@@ -27,22 +27,30 @@ const TitleText: React.FC<TitleTextProps> = ({ className = "" }) => {
   }, []);
 
   return (
-    <h1
+    <p
       className={`text-white text-9xl text-center [text-stroke:4px_#18320f] [-webkit-text-stroke:4px_#18320f] ${className}`}
-      style={{ lineHeight: "100px" }}
+      style={{ lineHeight: "90px" }}
     >
-      {text.split("").map((char, i) => (
-        <span
-          key={i}
-          style={{
-            opacity: i < visibleCount ? 1 : 0,
-            transition: "opacity 0.05s",
-          }}
-        >
-          {char === " " ? isMobile ? <br /> : "\u00A0" : char}
-        </span>
-      ))}
-    </h1>
+      {text.split("").map((char, i) =>
+        char === " " ? (
+          isMobile ? (
+            <br />
+          ) : (
+            "\u00A0"
+          )
+        ) : (
+          <span
+            key={i}
+            style={{
+              opacity: i < visibleCount ? 1 : 0,
+              transition: "opacity 0.05s",
+            }}
+          >
+            {char}
+          </span>
+        )
+      )}
+    </p>
   );
 };
 
