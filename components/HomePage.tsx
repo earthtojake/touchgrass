@@ -9,7 +9,7 @@ import {
 } from "lucide-react";
 
 import TitleText from "@/components/TitleText";
-import { ButtonPushable } from "@/components/ui/button-pushable";
+import { PushButton } from "@/components/ui/push-button";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
@@ -49,14 +49,14 @@ export default function HomePage({
 
       {/* Focus Duration Display */}
       <div className="flex flex-col gap-4 min-w-[360px]">
-        <ButtonPushable
+        <PushButton
           onClick={onStartFocus}
           variant="primary"
           size="lg"
           className="w-full"
         >
           Start
-        </ButtonPushable>
+        </PushButton>
 
         {isAuthenticated ? (
           <>
@@ -132,21 +132,21 @@ export default function HomePage({
         {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
 
         <div className="flex gap-4 items-center">
-          <ButtonPushable onClick={onOpenLeaderboard} className="flex-1">
+          <PushButton onClick={onOpenLeaderboard} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <Trophy className="w-5 h-5" />
               Leaderboard
             </div>
-          </ButtonPushable>
-          <ButtonPushable onClick={onOpenFAQ} className="flex-1">
+          </PushButton>
+          <PushButton onClick={onOpenFAQ} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <BadgeQuestionMark className="w-5 h-5" />
               Help
             </div>
-          </ButtonPushable>
-          <ButtonPushable onClick={onOpenAccount}>
+          </PushButton>
+          <PushButton onClick={onOpenAccount}>
             <UserCircle className="w-5 h-5" />
-          </ButtonPushable>
+          </PushButton>
         </div>
       </div>
     </div>

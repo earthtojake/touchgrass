@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useLocalStorage } from "usehooks-ts";
 
 import { LeaderboardTypeSelect } from "@/components/LeaderboardTypeSelect";
-import { ButtonPushable } from "@/components/ui/button-pushable";
+import { PushButton } from "@/components/ui/push-button";
 import { useGlobalDuration } from "@/hooks/useGlobalDuration";
 import { useLeaderboard } from "@/hooks/useLeaderboard";
 import { useUser } from "@/hooks/useUser";
@@ -61,7 +61,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
         height={700}
       >
         {user && !user.isPublic ? (
-          <ButtonPushable
+          <PushButton
             onClick={async () => {
               if (user.username) {
                 // just set ispublic to true
@@ -77,7 +77,7 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
             className="w-full mb-4"
           >
             Join Leaderboard
-          </ButtonPushable>
+          </PushButton>
         ) : null}
 
         <div className="flex gap-2 items-stretch">

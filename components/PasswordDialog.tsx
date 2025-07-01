@@ -9,7 +9,7 @@ import { validatePassword } from "@/lib/validate-password";
 import { validateUsername } from "@/lib/validate-username";
 
 import Dialog from "./Dialog";
-import { ButtonPushable } from "./ui/button-pushable";
+import { PushButton } from "./ui/push-button";
 
 interface PasswordDialogProps {
   isOpen: boolean;
@@ -199,21 +199,21 @@ export default function PasswordDialog({
         {error && <div className="text-red-400 mb-6">{error}</div>}
 
         <div className="flex justify-end gap-3">
-          <ButtonPushable
+          <PushButton
             type="button"
             variant="gray"
             onClick={handleClose}
             disabled={isSubmitting}
           >
             Cancel
-          </ButtonPushable>
-          <ButtonPushable
+          </PushButton>
+          <PushButton
             type="submit"
             variant="primary"
             disabled={isSubmitting || !isFormValid}
           >
             {isSubmitting ? "Submitting..." : "Submit"}
-          </ButtonPushable>
+          </PushButton>
         </div>
       </form>
     </Dialog>

@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { useMemo } from "react";
 
 import TranslucentCard from "@/components/TranslucentCard";
-import { ButtonPushable } from "@/components/ui/button-pushable";
+import { PushButton } from "@/components/ui/push-button";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { cn } from "@/lib/utils";
 
@@ -50,9 +50,9 @@ export function GenericPage({
           <h1 className="text-5xl [text-stroke:2px_#18320f] [-webkit-text-stroke:2px_#18320f]">
             {title}
           </h1>
-          <ButtonPushable className="mt-2" onClick={onClose}>
+          <PushButton className="mt-2" onClick={onClose}>
             <X className="w-5 h-5" />
-          </ButtonPushable>
+          </PushButton>
         </div>
 
         {subtitle && <h2 className="text-2xl mt-2">{subtitle}</h2>}

@@ -7,7 +7,7 @@ import { formatDuration } from "@/lib/format-duration";
 
 import FocusCanvas from "./FocusCanvas";
 import FocusRing from "./FocusRing";
-import { ButtonPushable } from "./ui/button-pushable";
+import { PushButton } from "./ui/push-button";
 
 interface FocusPageProps {
   currentFocusSeconds: number;
@@ -55,7 +55,7 @@ export default function FocusPage({
             your {isMobile ? "phone" : "device"} will not lock while you are on
             this screen
           </p>
-          <ButtonPushable
+          <PushButton
             variant="gray"
             size="sm"
             className="pointer-events-auto"
@@ -70,7 +70,7 @@ export default function FocusPage({
             }}
           >
             end
-          </ButtonPushable>
+          </PushButton>
         </div>
       ) : (
         <div className="flex flex-col items-center gap-y-16 mt-20">

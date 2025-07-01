@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-interface ButtonPushableProps extends React.ComponentProps<"button"> {
+interface PushButtonProps extends React.ComponentProps<"button"> {
   asChild?: boolean;
   children: React.ReactNode;
   variant?: "primary" | "default" | "gray" | "destructive";
@@ -11,7 +11,7 @@ interface ButtonPushableProps extends React.ComponentProps<"button"> {
   contentClassName?: string;
 }
 
-const ButtonPushable = React.forwardRef<HTMLButtonElement, ButtonPushableProps>(
+const PushButton = React.forwardRef<HTMLButtonElement, PushButtonProps>(
   (
     {
       className,
@@ -79,6 +79,6 @@ const ButtonPushable = React.forwardRef<HTMLButtonElement, ButtonPushableProps>(
   }
 );
 
-ButtonPushable.displayName = "ButtonPushable";
+PushButton.displayName = "PushButton";
 
-export { ButtonPushable };
+export { PushButton };

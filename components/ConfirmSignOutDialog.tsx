@@ -1,7 +1,7 @@
 "use client";
 
 import Dialog from "./Dialog";
-import { ButtonPushable } from "./ui/button-pushable";
+import { PushButton } from "./ui/push-button";
 
 interface ConfirmSignOutDialogProps {
   isOpen: boolean;
@@ -22,12 +22,12 @@ export default function ConfirmSignOutDialog({
           <u>you will not be able to recover your account.</u>
         </p>
         <div className="flex gap-x-4 justify-end">
-          <ButtonPushable variant="gray" onClick={onClose}>
+          <PushButton variant="gray" onClick={onClose}>
             Cancel
-          </ButtonPushable>
-          <ButtonPushable variant="destructive" onClick={onConfirm}>
+          </PushButton>
+          <PushButton variant="destructive" onClick={onConfirm}>
             Sign Out
-          </ButtonPushable>
+          </PushButton>
         </div>
       </div>
     </Dialog>

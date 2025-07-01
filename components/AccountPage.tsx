@@ -17,26 +17,10 @@ import { signOut } from "@/lib/supabase/sign-out";
 import ConfirmSignOutDialog from "./ConfirmSignOutDialog";
 import PasswordDialog from "./PasswordDialog";
 import SignInDialog from "./SignInDialog";
-import { ButtonPushable } from "./ui/button-pushable";
+import { PushButton } from "./ui/push-button";
 import { Slider } from "./ui/slider";
 import { Switch } from "./ui/switch";
 import UsernameDialog from "./UsernameDialog";
-
-/**
- * page states:
- * - not signed in
- * - signed in
- *
- * functionality:
- * - signed in
- *   - add/change username
- *   - if username: toggle leaderboard visibility
- *   - add/change password
- *   - sign out
- * - signed out
- *   - message to complete x minutes to create an account
- *   - sign in
- */
 
 const AccountSignedIn = ({
   onPasswordDialogOpen,
@@ -68,13 +52,13 @@ const AccountSignedIn = ({
           <p className={`text-xl ${user.username ? "" : "text-gray-400"}`}>
             {user.username ? user.username : ""}
           </p>
-          <ButtonPushable
+          <PushButton
             size={user.username ? "sm" : "md"}
             variant={user.username ? "default" : "primary"}
             onClick={onUsernameDialogOpen}
           >
             {!user.username ? "add username" : "change"}
-          </ButtonPushable>
+          </PushButton>
         </div>
       </div>
 
@@ -91,13 +75,13 @@ const AccountSignedIn = ({
           <p className={isAnonymous ? "text-xl text-gray-400" : "text-xl"}>
             {isAnonymous ? "" : "••••••"}
           </p>
-          <ButtonPushable
+          <PushButton
             size={isAnonymous ? "md" : "sm"}
             variant={isAnonymous ? "primary" : "default"}
             onClick={onPasswordDialogOpen}
           >
             {isAnonymous ? "create password" : "change"}
-          </ButtonPushable>
+          </PushButton>
         </div>
       </div>
 
@@ -150,9 +134,9 @@ const AccountSignedIn = ({
       </div>
 
       <div className="h-[1px] w-full bg-[#18320f]" />
-      <ButtonPushable variant="gray" onClick={onSignOut}>
+      <PushButton variant="gray" onClick={onSignOut}>
         sign out
-      </ButtonPushable>
+      </PushButton>
     </>
   );
 };
@@ -168,7 +152,7 @@ const AccountSignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
         <p className="text-xl text-center">
           already have an account? sign in below
         </p>
-        <ButtonPushable onClick={onSignIn}>sign in</ButtonPushable>
+        <PushButton onClick={onSignIn}>sign in</PushButton>
       </div>
     </>
   );
