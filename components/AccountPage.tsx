@@ -161,8 +161,7 @@ const AccountSignedOut = ({ onSignIn }: { onSignIn: () => void }) => {
   return (
     <>
       <p className="text-xl text-center">
-        you need at least 1 minute of grass time to create an account and save
-        your progress
+        touch grass to create an account and save your progress
       </p>
       <div className="h-[1px] w-full bg-[#18320f]" />
       <div className="flex flex-col gap-y-4">

@@ -10,6 +10,7 @@ import {
 
 import TitleText from "@/components/TitleText";
 import { ButtonPushable } from "@/components/ui/button-pushable";
+import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
 
@@ -30,13 +31,21 @@ export default function HomePage({
 }: HomePageProps) {
   const { user, isAuthenticated, isLoading, error } = useUser();
 
+  const isMobile = useIsMobile();
+
   const weeklyGoalProgress =
     user && user.weeklyGoal > 0 ? user.weeklyDuration / user.weeklyGoal : 0;
 
   return (
-    <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-16 overflow-y-auto">
+    <div className="fixed top-0 left-0 right-0 bottom-0 flex flex-col justify-center items-center h-full px-4 py-8 space-y-8 overflow-y-auto">
       {/* Title above the button */}
-      <TitleText />
+      <div className="flex justify-center items-center flex-col gap-y-4">
+        <TitleText />
+        <p className="text-3xl text-white text-center [text-stroke:1px_#18320f] [-webkit-text-stroke:1px_#18320f]">
+          stop touching your {isMobile ? "phone" : "devices"},
+          {isMobile ? <br /> : " "}start touching grass
+        </p>
+      </div>
 
       {/* Focus Duration Display */}
       <div className="flex flex-col gap-4 min-w-[360px]">
