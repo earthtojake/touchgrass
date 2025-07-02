@@ -97,9 +97,9 @@ export function LeaderboardPage({ onClose }: { onClose: () => void }) {
 
         <div className="flex-grow overflow-y-auto mt-4">
           {isLoading ? (
-            "Loading..."
+            "..."
           ) : error || !leaderboard ? (
-            "Failed to load"
+            "Error"
           ) : (
             <LeaderboardTable data={leaderboard} type={type} />
           )}
