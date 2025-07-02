@@ -1,5 +1,7 @@
 "use server";
 
+import { getStartOfDay } from "../get-start-of-day";
+import { getStartOfWeek } from "../get-start-of-week";
 import { createAdminClient } from "./admin";
 import { getFocusSessionsDb } from "./get-focus-sessions-db";
 
@@ -20,9 +22,9 @@ export async function fetchLeaderboard(
 ): Promise<LeaderboardEntry[]> {
   const startDate =
     timeframe === "week"
-      ? new Date(Date.now() - 7 * 24 * 60 * 60 * 1000)
+      ? getStartOfWeek()
       : timeframe === "day"
-      ? new Date(Date.now() - 24 * 60 * 60 * 1000)
+      ? getStartOfDay()
       : undefined;
 
   if (type === "longest") {
