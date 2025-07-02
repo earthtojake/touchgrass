@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "sync-db": "npx supabase gen types typescript --project-id jxgcnngxojnvhzhqwkgj --schema public > types/database.types.ts",
-    "export-preview": "node scripts/export-preview.mjs"
+    "export-preview": "node scripts/export-preview.mjs",
+    "seed-fake-data": "node scripts/seed-fake-data.mjs"
   },
   "dependencies": {
     "@radix-ui/react-dropdown-menu": "^2.1.15",
@@ -35,11 +36,13 @@
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
+    "@faker-js/faker": "^9.9.0",
     "@next/eslint-plugin-next": "^15.1.7",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "dotenv": "^17.0.1",
     "eslint": "^9",
     "eslint-config-next": "15.1.7",
     "eslint-config-prettier": "^10.0.1",
