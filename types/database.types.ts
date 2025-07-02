@@ -100,6 +100,14 @@ export type Database = {
           total_duration: number
         }[]
       }
+      get_total_leaderboard_v2: {
+        Args: { timeframe_param?: string; limit_count?: number }
+        Returns: {
+          user_id: string
+          username: string
+          total_duration: number
+        }[]
+      }
     }
     Enums: {
       [_ in never]: never

@@ -81,9 +81,9 @@ export async function fetchLeaderboard(
     // total
     try {
       const { data: leaderboardData, error } = await createAdminClient().rpc(
-        "get_total_leaderboard",
+        "get_total_leaderboard_v2",
         {
-          timeframe_param: timeframe,
+          timeframe_param: startDate?.toISOString(),
           limit_count: limit,
         }
       );
