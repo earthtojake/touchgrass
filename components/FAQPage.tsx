@@ -6,6 +6,8 @@ import { useState } from "react";
 import { GenericPage } from "@/components/GenericPage";
 import TranslucentCard from "@/components/TranslucentCard";
 
+import SocialLinks from "./SocialLinks";
+
 interface FAQItem {
   question: string;
   answer: string;
@@ -15,7 +17,7 @@ const faqData: FAQItem[] = [
   {
     question: "What is touchgrass.fm?",
     answer:
-      "touchgrass.fm is a simple web app that helps you use your phone less and be present in the moment. You can use it while you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
+      "touchgrass.fm is a simple web app that helps you use your phone less and be present in the moment. It works by tracking intentional stretches of time spent off your phone. You can use it when you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
   },
   {
     question: "How does it work?",
@@ -103,6 +105,7 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
       width={600}
       height={750}
       className="space-y-2"
+      footer={<SocialLinks />}
     >
       {faqData.map((item, index) => (
         <FAQItem

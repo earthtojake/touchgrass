@@ -15,6 +15,7 @@ interface GenericPageProps {
   children?: React.ReactNode | null;
   width: number;
   height: number;
+  footer?: React.ReactNode;
   className?: string;
 }
 
@@ -25,6 +26,7 @@ export function GenericPage({
   children,
   width,
   height,
+  footer,
   className,
 }: GenericPageProps) {
   const isMobile = useIsMobile();
@@ -72,6 +74,12 @@ export function GenericPage({
         >
           <div className={cn("py-6", className)}>{children}</div>
         </div>
+
+        {footer && (
+          <div className="flex justify-center items-center pt-2 pb-4">
+            {footer}
+          </div>
+        )}
       </TranslucentCard>
     </div>
   );

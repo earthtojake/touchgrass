@@ -1,9 +1,5 @@
 "use client";
 
-import "react-social-icons/x";
-import "react-social-icons/substack";
-import "react-social-icons/mailto";
-
 import {
   BadgeQuestionMark,
   CheckCircle,
@@ -13,7 +9,6 @@ import {
   UserCircle,
 } from "lucide-react";
 import { useCallback } from "react";
-import { SocialIcon } from "react-social-icons/component";
 
 import TitleText from "@/components/TitleText";
 import { PushButton } from "@/components/ui/push-button";
@@ -21,12 +16,12 @@ import {
   NUDGE_PASSWORD_SESSION_DURATION_SECONDS,
   WEEKLY_GOAL_INTERVAL_SECONDS,
 } from "@/configs/focus-session";
-import { LINKS } from "@/configs/links";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
 import { setWeeklyGoal } from "@/lib/supabase/set-weekly-goal";
 
+import SocialLinks from "./SocialLinks";
 import TranslucentCard from "./TranslucentCard";
 
 interface HomePageProps {
@@ -197,28 +192,8 @@ export default function HomePage({
           </PushButton>
         </div>
       </div>
-      <TranslucentCard className="flex w-fit gap-2 items-center justify-center py-0 px-2">
-        <SocialIcon
-          url={LINKS.X}
-          target="_blank"
-          network="x"
-          bgColor="transparent"
-          className="!w-8 !h-8 opacity-80 hover:opacity-100"
-        />
-        <SocialIcon
-          url={LINKS.SUBSTACK}
-          target="_blank"
-          network="substack"
-          bgColor="transparent"
-          className="!w-8 !h-8 opacity-80 hover:opacity-100"
-        />
-        <SocialIcon
-          url={LINKS.EMAIL}
-          target="_blank"
-          network="mailto"
-          bgColor="transparent"
-          className="!w-8 !h-8 opacity-80 hover:opacity-100"
-        />
+      <TranslucentCard className="w-fit py-0 px-2">
+        <SocialLinks />
       </TranslucentCard>
     </div>
   );
