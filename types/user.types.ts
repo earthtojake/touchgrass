@@ -4,7 +4,5 @@ export interface UserInfo {
   lastDuration: number;
   longestDuration: number;
   weeklyDuration: number;
-  username?: string | null;
-  isPublic: boolean;
   weeklyGoal: number;
 }
