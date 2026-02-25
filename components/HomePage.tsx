@@ -3,60 +3,45 @@
 import {
   BadgeQuestionMark,
   CheckCircle,
-  CircleAlert,
   Sprout,
-  Trophy,
   UserCircle,
 } from "lucide-react";
 import { useCallback } from "react";
 
 import TitleText from "@/components/TitleText";
 import { PushButton } from "@/components/ui/push-button";
-import {
-  NUDGE_PASSWORD_SESSION_DURATION_SECONDS,
-  WEEKLY_GOAL_INTERVAL_SECONDS,
-} from "@/configs/focus-session";
+import { WEEKLY_GOAL_INTERVAL_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
 import { formatDuration } from "@/lib/format-duration";
-import { setWeeklyGoal } from "@/lib/supabase/set-weekly-goal";
+import { setWeeklyGoal } from "@/lib/local-storage";
 
 import SocialLinks from "./SocialLinks";
 import TranslucentCard from "./TranslucentCard";
 
 interface HomePageProps {
   onStartFocus: () => void;
-  onOpenLeaderboard: () => void;
   onOpenFAQ: () => void;
   onOpenAccount: () => void;
 }
 
 export default function HomePage({
   onStartFocus,
-  onOpenLeaderboard,
   onOpenFAQ,
   onOpenAccount,
 }: HomePageProps) {
-  const { user, session, update, isAuthenticated, isLoading, error } =
-    useUser();
+  const { user, update, isLoading } = useUser();
 
   const isMobile = useIsMobile();
 
   const weeklyGoalProgress =
     user && user.weeklyGoal > 0 ? user.weeklyDuration / user.weeklyGoal : 0;
 
-  const isAnonymous = !!session?.user.is_anonymous;
-  const nudgePassword =
-    user &&
-    session &&
-    user.totalDuration >= NUDGE_PASSWORD_SESSION_DURATION_SECONDS &&
-    isAnonymous;
-
-  const handleExtendWeeklyGoal = useCallback(async () => {
+  const handleExtendWeeklyGoal = useCallback(() => {
     if (user) {
       const newWeeklyGoal = user.weeklyGoal + WEEKLY_GOAL_INTERVAL_SECONDS;
       update({ weeklyGoal: newWeeklyGoal });
-      await setWeeklyGoal(newWeeklyGoal);
+      setWeeklyGoal(newWeeklyGoal);
     }
   }, [user, update]);
 
@@ -82,53 +67,33 @@ export default function HomePage({
           Start
         </PushButton>
 
-        {isAuthenticated ? (
+        {user && !isLoading ? (
           <>
             <div className="flex gap-4">
               {/* Last Session */}
               <TranslucentCard className="flex flex-col items-center justify-center flex-1">
                 <span className="text-lg">Last Time</span>
                 <span className="text-2xl ">
-                  {isLoading
-                    ? "..."
-                    : error
-                    ? "Error"
-                    : formatDuration(user?.lastDuration ?? 0)}
+                  {formatDuration(user.lastDuration)}
                 </span>
               </TranslucentCard>
               {/* Longest */}
               <TranslucentCard className="flex flex-col items-center justify-center flex-1">
                 <span className="text-lg">Longest Time</span>
                 <span className="text-2xl flex items-center gap-1">
-                  {isLoading ? (
-                    "..."
-                  ) : error ? (
-                    "Error"
-                  ) : (
-                    <>
-                      <Sprout className="w-6 h-6 text-green-400 ml-[-24px]" />
-                      {formatDuration(user?.longestDuration ?? 0)}
-                    </>
-                  )}
+                  <Sprout className="w-6 h-6 text-green-400 ml-[-24px]" />
+                  {formatDuration(user.longestDuration)}
                 </span>
               </TranslucentCard>
             </div>
-            {/* Total (spans both columns) */}
+            {/* Weekly Time */}
             <TranslucentCard className="flex flex-col gap-y-1 pb-2">
               <div className="flex items-center justify-between w-full">
                 <span className="text-2xl">Weekly Time</span>
                 <span className="flex items-end">
-                  {isLoading ? (
-                    <span className="text-2xl">...</span>
-                  ) : error ? (
-                    <span className="text-2xl">Error</span>
-                  ) : (
-                    <>
-                      <span className="text-2xl">
-                        {formatDuration(user?.weeklyDuration ?? 0)}
-                      </span>
-                    </>
-                  )}
+                  <span className="text-2xl">
+                    {formatDuration(user.weeklyDuration)}
+                  </span>
                 </span>
               </div>
               <div className="flex items-center justify-between w-full gap-x-2">
@@ -152,7 +117,7 @@ export default function HomePage({
                     {weeklyGoalProgress >= 1 ? (
                       <CheckCircle className="w-4 h-4" />
                     ) : null}
-                    {formatDuration(user?.weeklyGoal ?? 0)}
+                    {formatDuration(user.weeklyGoal)}
                   </span>
                   {weeklyGoalProgress >= 1 ? (
                     <PushButton size="sm" onClick={handleExtendWeeklyGoal}>
@@ -165,30 +130,15 @@ export default function HomePage({
           </>
         ) : null}
 
-        {/* Username and Leaderboard Buttons - only show when authenticated and has focus time */}
-
         <div className="flex gap-4 items-center w-full">
-          <PushButton onClick={onOpenLeaderboard} className="flex-1">
-            <div className="flex items-center gap-x-2 justify-center">
-              <Trophy className="w-5 h-5" />
-              Leaderboard
-            </div>
-          </PushButton>
           <PushButton onClick={onOpenFAQ} className="flex-1">
             <div className="flex items-center gap-x-2 justify-center">
               <BadgeQuestionMark className="w-5 h-5" />
               Help
             </div>
           </PushButton>
-          <PushButton
-            onClick={onOpenAccount}
-            variant={nudgePassword ? "primary" : "default"}
-          >
-            {nudgePassword ? (
-              <CircleAlert className="w-5 h-5" />
-            ) : (
-              <UserCircle className="w-5 h-5" />
-            )}
+          <PushButton onClick={onOpenAccount}>
+            <UserCircle className="w-5 h-5" />
           </PushButton>
         </div>
       </div>

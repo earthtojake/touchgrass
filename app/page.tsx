@@ -7,13 +7,11 @@ import { AccountPage } from "@/components/AccountPage";
 import { FAQPage } from "@/components/FAQPage";
 import FocusPage from "@/components/FocusPage";
 import HomePage from "@/components/HomePage";
-import { LeaderboardPage } from "@/components/LeaderboardPage";
 import VideoBackground from "@/components/VideoBackground";
 import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
-import { ensureAnonymousAuth } from "@/lib/supabase/ensure-anonymous-auth";
-import { insertFocusSession } from "@/lib/supabase/insert-focus-session";
+import { insertFocusSession } from "@/lib/local-storage";
 
 export default function Home() {
   const isFocusRef = useRef(false);
@@ -108,27 +106,20 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    if (user && durationSecs < MIN_SESSION_DURATION_SECONDS) {
-      // ignore sessions less than 15 seconds after the first session
+    if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
       return;
     }
 
-    if (user) {
-      // optimistically update stats
-      update({
-        totalDuration: (user?.totalDuration ?? 0) + durationSecs,
-        lastDuration: durationSecs,
-        longestDuration: Math.max(user?.longestDuration ?? 0, durationSecs),
-        weeklyDuration: (user?.weeklyDuration ?? 0) + durationSecs,
-      });
-    }
+    // store session locally
+    insertFocusSession(durationSecs);
 
-    // sign in if not already signed in
-    await ensureAnonymousAuth();
-
-    // store stats in db
-    const session = await insertFocusSession(durationSecs);
-    console.log("inserted session", session);
+    // update in-memory stats
+    update({
+      totalDuration: (user?.totalDuration ?? 0) + durationSecs,
+      lastDuration: durationSecs,
+      longestDuration: Math.max(user?.longestDuration ?? 0, durationSecs),
+      weeklyDuration: (user?.weeklyDuration ?? 0) + durationSecs,
+    });
   }, [user, update]);
 
   const isMobile = useIsMobile();
@@ -206,13 +197,8 @@ export default function Home() {
     };
   }, [isMobile, endFocus]);
 
-  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
   const [isFAQOpen, setIsFAQOpen] = useState(false);
   const [isAccountOpen, setIsAccountOpen] = useState(false);
-
-  const handleOpenLeaderboard = useCallback(() => {
-    setIsLeaderboardOpen(true);
-  }, []);
 
   const handleOpenFAQ = useCallback(() => {
     setIsFAQOpen(true);
@@ -242,9 +228,6 @@ export default function Home() {
       {isAccountOpen ? (
         // Account screen
         <AccountPage onClose={() => setIsAccountOpen(false)} />
-      ) : isLeaderboardOpen ? (
-        // Leaderboard screen
-        <LeaderboardPage onClose={() => setIsLeaderboardOpen(false)} />
       ) : isFAQOpen ? (
         // FAQ screen
         <FAQPage onClose={() => setIsFAQOpen(false)} />
@@ -252,7 +235,6 @@ export default function Home() {
         // Home page screen
         <HomePage
           onStartFocus={startFocus}
-          onOpenLeaderboard={handleOpenLeaderboard}
           onOpenFAQ={handleOpenFAQ}
           onOpenAccount={() => setIsAccountOpen(true)}
         />
