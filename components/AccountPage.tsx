@@ -9,6 +9,7 @@ import {
   WEEKLY_GOAL_INTERVAL_SECONDS,
 } from "@/configs/focus-session";
 import { useUser } from "@/hooks/useUser";
+import { trackWeeklyGoalChanged } from "@/lib/analytics";
 import { formatDuration } from "@/lib/format-duration";
 import { setWeeklyGoal } from "@/lib/local-storage";
 
@@ -56,6 +57,7 @@ export function AccountPage({ onClose }: { onClose: () => void }) {
                 }
                 setWeeklyGoalTimeoutRef.current = setTimeout(() => {
                   setWeeklyGoal(val);
+                  trackWeeklyGoalChanged(val);
                   setWeeklyGoalTimeoutRef.current = null;
                 }, 1000);
               }

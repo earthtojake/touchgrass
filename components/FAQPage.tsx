@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { GenericPage } from "@/components/GenericPage";
 import TranslucentCard from "@/components/TranslucentCard";
+import { trackFaqItemOpened } from "@/lib/analytics";
 
 import SocialLinks from "./SocialLinks";
 
@@ -94,6 +95,7 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
       newOpenItems.delete(index);
     } else {
       newOpenItems.add(index);
+      trackFaqItemOpened(faqData[index].question);
     }
     setOpenItems(newOpenItems);
   };
