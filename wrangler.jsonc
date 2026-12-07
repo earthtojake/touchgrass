@@ -11,5 +11,6 @@
     { "pattern": "touchgrass.earthtojake.com", "custom_domain": true }
   ],
   "workers_dev": false,
-  "preview_urls": false
+  "preview_urls": false,
+  "previews": {}
 }
