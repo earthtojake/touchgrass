@@ -1,6 +1,6 @@
 {
-  "name": "touchgrass.fm",
-  "short_name": "touchgrass.fm",
+  "name": "touchgrass",
+  "short_name": "touchgrass",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png?v=3",

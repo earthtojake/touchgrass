@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Static export: the site is served as static files (see wrangler.jsonc).
+  output: "export",
+  images: { unoptimized: true },
 };
 
 export default nextConfig;

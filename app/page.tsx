@@ -11,12 +11,6 @@ import VideoBackground from "@/components/VideoBackground";
 import { MIN_SESSION_DURATION_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
-import {
-  trackFocusEnded,
-  trackFocusStarted,
-  trackWeeklyGoalCompleted,
-  trackPageViewed,
-} from "@/lib/analytics";
 import { insertFocusSession } from "@/lib/local-storage";
 
 export default function Home() {
@@ -26,12 +20,9 @@ export default function Home() {
   const wakeLockRef = useRef<WakeLockSentinel | null>(null);
   const [currentFocusSeconds, setCurrentFocusSeconds] = useState(0);
   const timerIntervalRef = useRef<NodeJS.Timeout | null>(null);
-  const endMethodRef = useRef<"manual" | "exit">("exit");
 
   const { user, update } = useUser();
   const isMobile = useIsMobile();
-  const isMobileRef = useRef(isMobile);
-  isMobileRef.current = isMobile;
 
   const startFocus = useCallback(async () => {
     console.log("start focus");
@@ -64,8 +55,6 @@ export default function Home() {
     isFocusRef.current = true;
     setIsFocus(true);
     setCurrentFocusSeconds(0);
-
-    trackFocusStarted(isMobileRef.current ? "mobile" : "desktop");
 
     // Start timer that updates every second for the first 60 seconds
     timerIntervalRef.current = setInterval(() => {
@@ -118,10 +107,6 @@ export default function Home() {
     const durationSecs = Math.floor(durationMs / 1000); // Convert to seconds
     fullscreenStartTimeRef.current = null;
 
-    const device = isMobileRef.current ? "mobile" : "desktop";
-    trackFocusEnded(durationSecs, device, endMethodRef.current);
-    endMethodRef.current = "exit"; // reset to default
-
     if (durationSecs < MIN_SESSION_DURATION_SECONDS) {
       return;
     }
@@ -130,13 +115,6 @@ export default function Home() {
     insertFocusSession(durationSecs);
 
     const newWeeklyDuration = (user?.weeklyDuration ?? 0) + durationSecs;
-    const weeklyGoal = user?.weeklyGoal ?? 0;
-    const wasUnderGoal = (user?.weeklyDuration ?? 0) < weeklyGoal;
-    const isNowOverGoal = newWeeklyDuration >= weeklyGoal;
-
-    if (wasUnderGoal && isNowOverGoal && weeklyGoal > 0) {
-      trackWeeklyGoalCompleted();
-    }
 
     // update in-memory stats
     update({
@@ -224,17 +202,14 @@ export default function Home() {
   const [isAccountOpen, setIsAccountOpen] = useState(false);
 
   const handleOpenFAQ = useCallback(() => {
-    trackPageViewed("faq");
     setIsFAQOpen(true);
   }, []);
 
   const handleOpenAccount = useCallback(() => {
-    trackPageViewed("settings");
     setIsAccountOpen(true);
   }, []);
 
   const handleManualEndFocus = useCallback(() => {
-    endMethodRef.current = "manual";
     isFocusRef.current = false;
     setIsFocus(false);
     endFocus();

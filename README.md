@@ -1,8 +1,8 @@
-# touchgrass.fm
+# touchgrass
 
 Stop touching your phone. Start touching grass.
 
-[touchgrass.fm](https://touchgrass.fm) is a simple web app that helps you use your phone less and be present in the moment. Press start, put your phone down, and a timer tracks your intentional time away from the screen. Navigate away and the timer stops.
+[touchgrass](https://touchgrass.earthtojake.com) is a simple web app that helps you use your phone less and be present in the moment. Press start, put your phone down, and a timer tracks your intentional time away from the screen. Navigate away and the timer stops.
 
 ## How it works
 
@@ -29,6 +29,19 @@ pnpm build           # production build
 pnpm lint            # eslint
 pnpm export-preview  # regenerate the social preview image (requires dev server running)
 ```
+
+## Deploy
+
+The app is a static export (`output: "export"` in `next.config.ts`, written to `out/`) served by a
+Cloudflare Worker (`touchgrass`) at [touchgrass.earthtojake.com](https://touchgrass.earthtojake.com).
+`wrangler.jsonc` holds the config, including the custom domain, and `public/_headers` sets response headers.
+
+```bash
+pnpm run deploy   # next build && wrangler deploy (plain `pnpm deploy` is a pnpm built-in)
+```
+
+Wrangler reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment
+(or uses `wrangler login`).
 
 ## Author
 

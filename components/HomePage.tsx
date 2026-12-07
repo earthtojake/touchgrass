@@ -13,7 +13,6 @@ import { PushButton } from "@/components/ui/push-button";
 import { WEEKLY_GOAL_INTERVAL_SECONDS } from "@/configs/focus-session";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useUser } from "@/hooks/useUser";
-import { trackWeeklyGoalExtended } from "@/lib/analytics";
 import { formatDuration } from "@/lib/format-duration";
 import { setWeeklyGoal } from "@/lib/local-storage";
 
@@ -43,7 +42,6 @@ export default function HomePage({
       const newWeeklyGoal = user.weeklyGoal + WEEKLY_GOAL_INTERVAL_SECONDS;
       update({ weeklyGoal: newWeeklyGoal });
       setWeeklyGoal(newWeeklyGoal);
-      trackWeeklyGoalExtended(newWeeklyGoal);
     }
   }, [user, update]);
 

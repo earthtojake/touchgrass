@@ -1,7 +1,5 @@
 import "./globals.css";
 
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Jersey_15 } from "next/font/google";
 
@@ -19,7 +17,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  title: "touchgrass.fm",
+  metadataBase: new URL("https://touchgrass.earthtojake.com"),
+  alternates: { canonical: "/" },
+  title: "touchgrass",
   description: "Stop touching your phone. Start touching grass.",
   manifest: "/manifest.json",
   icons: {
@@ -40,9 +40,9 @@ export const metadata: Metadata = {
   other: {
     "apple-mobile-web-app-capable": "yes",
     "apple-mobile-web-app-status-bar-style": "black-translucent",
-    "apple-mobile-web-app-title": "touchgrass.fm",
+    "apple-mobile-web-app-title": "touchgrass",
     "mobile-web-app-capable": "yes",
-    "application-name": "touchgrass.fm",
+    "application-name": "touchgrass",
     "msapplication-TileColor": "#18320f",
   },
   // Additional metadata options
@@ -50,13 +50,14 @@ export const metadata: Metadata = {
   referrer: "origin-when-cross-origin",
   robots: "index, follow",
   openGraph: {
-    title: "touchgrass.fm",
+    url: "/",
+    title: "touchgrass",
     description: "Stop touching your phone. Start touching grass.",
     images: ["/touchgrass.png?v=1"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "touchgrass.fm",
+    title: "touchgrass",
     description: "Stop touching your phone. Start touching grass.",
     images: ["/touchgrass.png?v=1"],
   },
@@ -71,8 +72,6 @@ export default function RootLayout({
     <html lang="en">
       <body className={`${jersey15.className} antialiased`}>
         <RootProvider>{children}</RootProvider>
-        <Analytics />
-        <SpeedInsights />
       </body>
     </html>
   );

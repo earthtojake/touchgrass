@@ -1,7 +1,6 @@
 "use client";
 
 import { LINKS } from "@/configs/links";
-import { trackSocialLinkClicked } from "@/lib/analytics";
 
 export default function SocialLinks() {
   return (
@@ -10,7 +9,6 @@ export default function SocialLinks() {
         href={LINKS.WEBSITE}
         target="_blank"
         className="text-sm opacity-80 hover:opacity-100"
-        onClick={() => trackSocialLinkClicked()}
       >
         by @earthtojake
       </a>

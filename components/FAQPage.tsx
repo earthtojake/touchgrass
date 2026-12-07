@@ -5,7 +5,6 @@ import { useState } from "react";
 
 import { GenericPage } from "@/components/GenericPage";
 import TranslucentCard from "@/components/TranslucentCard";
-import { trackFaqItemOpened } from "@/lib/analytics";
 
 import SocialLinks from "./SocialLinks";
 
@@ -16,19 +15,19 @@ interface FAQItem {
 
 const faqData: FAQItem[] = [
   {
-    question: "What is touchgrass.fm?",
+    question: "What is touchgrass?",
     answer:
-      "touchgrass.fm is a simple web app that helps you use your phone less and be present in the moment. It works by tracking intentional stretches of time spent off your phone. You can use it when you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
+      "touchgrass is a simple web app that helps you use your phone less and be present in the moment. It works by tracking intentional stretches of time spent off your phone. You can use it when you're out to dinner with friends, when you need to focus on work, or when you just want a break from your devices.",
   },
   {
     question: "How does it work?",
     answer:
-      "touchgrass.fm works by tracking intentional time spent off your phone. When you press the 'Start' button on the home page, you are taken to the focus screen and a timer begins counting up. If you navigate away from the focus screen, e.g. by switching to another tab or app to use your phone, the timer stops. Your goal is to stay on the focus screen for as long as possible.",
+      "touchgrass works by tracking intentional time spent off your phone. When you press the 'Start' button on the home page, you are taken to the focus screen and a timer begins counting up. If you navigate away from the focus screen, e.g. by switching to another tab or app to use your phone, the timer stops. Your goal is to stay on the focus screen for as long as possible.",
   },
   {
     question: "When should I use it?",
     answer:
-      "You should use touchgrass.fm when you want to be present, e.g. during a date or a social gathering, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass.fm when you're already away from your phone, e.g. while you are sleeping.",
+      "You should use touchgrass when you want to be present, e.g. during a date or a social gathering, or when you're feeling overwhelmed or distracted by your devices and need to disconnect. You shouldn't use touchgrass when you're already away from your phone, e.g. while you are sleeping.",
   },
   {
     question: "Why does my device need to be unlocked on the focus screen?",
@@ -38,7 +37,7 @@ const faqData: FAQItem[] = [
   {
     question: "What devices are supported?",
     answer:
-      "touchgrass.fm works on all devices that support web browsers, including desktop computers, laptops, tablets, and smartphones. It's a web app that runs in your browser, so you can use it on any device with a modern web browser.",
+      "touchgrass works on all devices that support web browsers, including desktop computers, laptops, tablets, and smartphones. It's a web app that runs in your browser, so you can use it on any device with a modern web browser.",
   },
   {
     question: "How do I save my progress?",
@@ -95,7 +94,6 @@ export function FAQPage({ onClose }: { onClose: () => void }) {
       newOpenItems.delete(index);
     } else {
       newOpenItems.add(index);
-      trackFaqItemOpened(faqData[index].question);
     }
     setOpenItems(newOpenItems);
   };
