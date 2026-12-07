@@ -36,6 +36,10 @@ The app is a static export (`output: "export"` in `next.config.ts`, written to `
 Cloudflare Worker (`touchgrass`) at [touchgrass.earthtojake.com](https://touchgrass.earthtojake.com).
 `wrangler.jsonc` holds the config, including the custom domain, and `public/_headers` sets response headers.
 
+Pushes to `main` deploy automatically: the Worker is connected to this repository through
+Cloudflare Workers Builds. Other branches and pull requests get a Preview deployment.
+To deploy by hand:
+
 ```bash
 pnpm run deploy   # next build && wrangler deploy (plain `pnpm deploy` is a pnpm built-in)
 ```
